@@ -85,7 +85,7 @@ class CoinsPay_JoomlaPanel {
 				. self::e(implode(' ', $check['lines'])) . ' <a href="' . self::e($this->actionUrl('check')) . '">' . self::e($t->t('admin_check_again')) . '</a>', true);
 		}
 
-		$html .= '<p><strong>' . self::e($t->t('admin_webhook_url')) . ':</strong><br><code style="word-break: break-all;">' . self::e($this->store->webhookUrl()) . '</code><br>' . self::e($t->t('admin_webhook_help'));
+		$html .= '<p><strong>' . self::e($t->t('admin_webhook_url')) . ':</strong><br><code style="word-break: break-all; white-space: normal;">' . self::e($this->store->webhookUrl()) . '</code><br>' . self::e($t->t('admin_webhook_help'));
 		$last = $this->plugin->repo->kvGet('last_webhook_test');
 		if ($last !== null) {
 			$html .= ' ' . self::e($t->t('admin_webhook_last', date('Y-m-d H:i:s', (int)$last)));
@@ -99,7 +99,7 @@ class CoinsPay_JoomlaPanel {
 		if (version_compare(CoinsPay_JoomlaStore::joomlaVersion(), '4.1', '>=')) {
 			$html .= self::e($t->t('admin_polling_scheduler')) . ' ';
 		}
-		$html .= self::e($t->t('admin_polling_cron')) . '<br><code style="word-break: break-all;">' . self::e($this->store->cronUrl($this->plugin->tokens->cronKey())) . '</code>';
+		$html .= self::e($t->t('admin_polling_cron')) . '<br><code style="word-break: break-all; white-space: normal;">' . self::e($this->store->cronUrl($this->plugin->tokens->cronKey())) . '</code>';
 		if ($lastPoll) {
 			$html .= '<br>' . self::e($t->t('admin_polling_last', date('Y-m-d H:i', $lastPoll)));
 		}
