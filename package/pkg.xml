@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" version="3.0" method="upgrade">
+	<name>{UPPER}</name>
+	<packagename>coinspay_{KEY}</packagename>
+	<author>CoinsPay</author>
+	<authorUrl>https://coinspay.app</authorUrl>
+	<creationDate>2026-11</creationDate>
+	<copyright>Copyright (C) 2026 CoinsPay</copyright>
+	<license>GNU General Public License version 3 or later; see LICENSE</license>
+	<version>{VERSION}</version>
+	<description>{UPPER}_XML_DESCRIPTION</description>
+	<scriptfile>script.php</scriptfile>
+	<blockChildUninstall>true</blockChildUninstall>
+	<files folder="packages">
+{FILES}
+	</files>
+	<languages folder="language">
+		<language tag="en-GB">en-GB/en-GB.pkg_coinspay_{KEY}.sys.ini</language>
+		<language tag="ru-RU">ru-RU/ru-RU.pkg_coinspay_{KEY}.sys.ini</language>
+	</languages>
+</extension>

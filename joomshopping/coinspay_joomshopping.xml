@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension version="3.0" type="file" method="upgrade">
+	<name>file_coinspay_joomshopping</name>
+	<element>coinspay_joomshopping</element>
+	<author>CoinsPay</author>
+	<authorUrl>https://coinspay.app</authorUrl>
+	<creationDate>2026-11</creationDate>
+	<copyright>Copyright (C) 2026 CoinsPay</copyright>
+	<license>GNU General Public License version 3 or later; see LICENSE</license>
+	<version>0.1.0</version>
+	<description>FILE_COINSPAY_JOOMSHOPPING_XML_DESCRIPTION</description>
+	<scriptfile>script.php</scriptfile>
+	<fileset>
+		<files folder="pm_coinspay" target="components/com_jshopping/payments/pm_coinspay">
+			<filename>pm_coinspay.php</filename>
+			<filename>JsStore.php</filename>
+			<folder>core</folder>
+		</files>
+	</fileset>
+	<languages folder="language">
+		<language tag="en-GB">en-GB/en-GB.file_coinspay_joomshopping.sys.ini</language>
+		<language tag="ru-RU">ru-RU/ru-RU.file_coinspay_joomshopping.sys.ini</language>
+	</languages>
+</extension>

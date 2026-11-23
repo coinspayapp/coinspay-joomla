@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<ruleset name="CoinsPay for Joomla shops">
+    <description>PHP compatibility of the module: from PHP 7.0 (Joomla 3.10 on an old host) to 8.5.</description>
+
+    <arg name="extensions" value="php"/>
+    <arg value="sp"/>
+
+    <file>core</file>
+    <file>virtuemart</file>
+    <file>hikashop</file>
+    <file>joomshopping</file>
+    <file>task</file>
+    <file>package</file>
+
+    <rule ref="PHPCompatibility"/>
+    <config name="testVersion" value="7.0-"/>
+
+    <rule ref="Generic.PHP.DisallowShortOpenTag"/>
+    <rule ref="Generic.Files.ByteOrderMark"/>
+    <rule ref="Generic.Files.LineEndings">
+        <properties>
+            <property name="eolChar" value="\n"/>
+        </properties>
+    </rule>
+</ruleset>

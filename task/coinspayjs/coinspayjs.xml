@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension version="4.1" type="plugin" group="task" method="upgrade">
+	<name>plg_task_coinspayjs</name>
+	<author>CoinsPay</author>
+	<authorUrl>https://coinspay.app</authorUrl>
+	<creationDate>2026-11</creationDate>
+	<copyright>Copyright (C) 2026 CoinsPay</copyright>
+	<license>GNU General Public License version 3 or later; see LICENSE</license>
+	<version>0.1.0</version>
+	<description>PLG_TASK_COINSPAYJS_XML_DESCRIPTION</description>
+	<files>
+		<filename plugin="coinspayjs">coinspayjs.php</filename>
+		<folder>language</folder>
+	</files>
+</extension>

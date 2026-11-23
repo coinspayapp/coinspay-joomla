@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension version="3.0" type="plugin" group="vmpayment" method="upgrade">
+	<name>plg_vmpayment_coinspay</name>
+	<author>CoinsPay</author>
+	<authorUrl>https://coinspay.app</authorUrl>
+	<creationDate>2026-11</creationDate>
+	<copyright>Copyright (C) 2026 CoinsPay</copyright>
+	<license>GNU General Public License version 3 or later; see LICENSE</license>
+	<version>0.1.0</version>
+	<description>PLG_VMPAYMENT_COINSPAY_XML_DESCRIPTION</description>
+	<scriptfile>script.php</scriptfile>
+	<files>
+		<filename plugin="coinspay">coinspay.php</filename>
+		<filename>script.php</filename>
+		<filename>VmStore.php</filename>
+		<folder>core</folder>
+		<folder>fields</folder>
+		<folder>language</folder>
+	</files>
+	<vmconfig>
+		<fields name="params">
+			<fieldset name="coinspay" addfieldpath="/plugins/vmpayment/coinspay/fields">
+				<field name="coinspay_panel" type="coinspaypanel" label="" />
+				<field name="checkConditionsCore" value="1" default="1" type="hidden" />
+
+				<field name="group_connection" type="coinspayheading" label="admin_group_connection" />
+				<field name="api_key" type="coinspaytext" label="admin_api_key" description="admin_api_key_help" />
+				<field name="webhook_secret" type="coinspaytext" inputtype="password" label="admin_webhook_secret" description="admin_webhook_secret_help" />
+				<field name="api_url" type="coinspaytext" inputtype="url" placeholder="https://coinspay.app/api/v1" label="admin_api_url" description="admin_api_url_help" />
+
+				<field name="group_payment" type="coinspayheading" label="admin_group_payment" />
+				<field name="lifetime" type="coinspaytext" inputtype="number" min="15" max="1440" label="admin_lifetime" description="admin_lifetime_help" />
+				<field name="auto_return" type="coinspayflag" label="admin_auto_return" description="admin_auto_return_help" />
+				<field name="stablecoins_only" type="coinspayflag" label="admin_stablecoins" />
+				<field name="buyer_pays_fee" type="coinspayflag" label="admin_buyer_fee" description="admin_buyer_fee_help" />
+				<field name="buyer_pays_network" type="coinspayflag" label="admin_buyer_network" />
+				<field name="test_buyer_only" type="coinspayflag" label="admin_test_buyer_only" description="admin_test_buyer_help" />
+
+				<field name="group_statuses" type="coinspayheading" label="admin_group_statuses" description="admin_group_statuses_help" />
+				<field name="status_created" type="coinspaystatus" event="created" label="admin_event_created" />
+				<field name="status_pending" type="coinspaystatus" event="pending" label="admin_event_pending" />
+				<field name="status_partial" type="coinspaystatus" event="partial" label="admin_event_partial" />
+				<field name="status_paid" type="coinspaystatus" event="paid" label="admin_event_paid" />
+				<field name="status_paid_late" type="coinspaystatus" event="paid_late" label="admin_event_paid_late" />
+				<field name="status_paid_over" type="coinspaystatus" event="paid_over" label="admin_event_paid_over" />
+				<field name="status_paid_manual" type="coinspaystatus" event="paid_manual" label="admin_event_paid_manual" />
+				<field name="status_mismatch" type="coinspaystatus" event="mismatch" label="admin_event_mismatch" />
+				<field name="status_paid_cancelled" type="coinspaystatus" event="paid_cancelled" label="admin_event_paid_cancelled" />
+				<field name="status_test_foreign" type="coinspaystatus" event="test_foreign" label="admin_event_test_foreign" />
+				<field name="status_expired" type="coinspaystatus" event="expired" label="admin_event_expired" />
+				<field name="status_expired_partial" type="coinspaystatus" event="expired_partial" label="admin_event_expired_partial" />
+				<field name="status_cancelled" type="coinspaystatus" event="cancelled" label="admin_event_cancelled" />
+				<field name="status_cancelled_partial" type="coinspaystatus" event="cancelled_partial" label="admin_event_cancelled_partial" />
+				<field name="cancel_statuses" type="coinspaystatus" multiple="true" label="admin_cancel_statuses" description="admin_cancel_statuses_help" />
+
+				<field name="group_other" type="coinspayheading" label="admin_group_other" />
+				<field name="debug" type="coinspayflag" label="admin_debug" description="admin_debug_help" />
+			</fieldset>
+		</fields>
+	</vmconfig>
+</extension>
