@@ -2,11 +2,12 @@
 <extension version="4.1" type="plugin" group="task" method="upgrade">
 	<name>plg_task_coinspayvm</name>
 	<author>CoinsPay</author>
+	<authorEmail>support@coinspay.app</authorEmail>
 	<authorUrl>https://coinspay.app</authorUrl>
 	<creationDate>2026-11</creationDate>
 	<copyright>Copyright (C) 2026 CoinsPay</copyright>
 	<license>GNU General Public License version 3 or later; see LICENSE</license>
-	<version>0.1.1</version>
+	<version>0.1.2</version>
 	<description>PLG_TASK_COINSPAYVM_XML_DESCRIPTION</description>
 	<files>
 		<filename plugin="coinspayvm">coinspayvm.php</filename>

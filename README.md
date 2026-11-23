@@ -117,6 +117,10 @@ Every shop is set up its own way: its address, web server rules, other extension
 
 If the order does not change, send `administrator/logs/coinspay.php` and what the panel shows to [CoinsPay support](https://t.me/coinspayapp) or support@coinspay.app.
 
+## Updates
+
+From 0.1.2 the package has an update server: a new version shows in System → Update → Extensions and installs from there, with the settings kept. Version 0.1.1 and older have none: upload the new archive in System → Install → Extensions over the installed package once, and later versions come through the update.
+
 ## Removal
 
 Uninstall the package "CoinsPay for <shop>" in System → Manage → Extensions. It removes the payment plugin, the task and the tables `#__coinspay_<shop>_invoice` and `#__coinspay_<shop>_kv`. The two order statuses stay, since orders may have them, and so do the payment methods (in JoomShopping unpublished); an installation again takes them back.

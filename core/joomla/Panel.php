@@ -3,6 +3,9 @@
  * The panel above the settings of a payment method: the state of the module, the connection,
  * the webhook address, the test buyer link, polling and the last invoices. Plain HTML that reads
  * well in the administrator of Joomla 3 (Bootstrap 2) and of Joomla 4 to 6 (Bootstrap 5).
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 
@@ -157,16 +160,19 @@ class CoinsPay_JoomlaPanel {
 	 */
 	private function action() {
 		$t = $this->t;
-		if (empty($_GET['coinspay_action']) || empty($_GET['coinspay_token']) || !CoinsPay_Util::equals($this->actionToken(), (string)$_GET['coinspay_token'])) {
+		$action = (string)CoinsPay_JoomlaFront::param('coinspay_action');
+		$token = (string)CoinsPay_JoomlaFront::param('coinspay_token');
+		if ($action === '' || $token === '' || !CoinsPay_Util::equals($this->actionToken(), $token)) {
 			return '';
 		}
-		if ($_GET['coinspay_action'] === 'check') {
+		if ($action === 'check') {
 			$this->check(true);
 			return '';
 		}
-		if ($_GET['coinspay_action'] === 'refresh' && !empty($_GET['invoice']) && $this->plugin->repo->find((string)$_GET['invoice'])) {
+		$invoiceId = (string)CoinsPay_JoomlaFront::param('invoice');
+		if ($action === 'refresh' && $invoiceId !== '' && $this->plugin->repo->find($invoiceId)) {
 			try {
-				$invoice = $this->plugin->settings->client()->invoice((string)$_GET['invoice']);
+				$invoice = $this->plugin->settings->client()->invoice($invoiceId);
 				$this->plugin->sync->apply($invoice);
 				return $t->t('admin_refreshed', $t->t('admin_invoice_' . CoinsPay_Util::value($invoice, 'status')));
 			} catch (Exception $e) {

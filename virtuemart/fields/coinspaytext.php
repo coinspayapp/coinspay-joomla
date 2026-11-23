@@ -2,6 +2,9 @@
 /**
  * A text input of the CoinsPay settings: inputtype="password" for the webhook secret,
  * "number" for minutes.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

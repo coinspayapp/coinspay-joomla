@@ -3,6 +3,9 @@
  * Fields of the CoinsPay settings in VirtueMart. Labels and help come from the dictionary of the
  * module (core/lang) in the admin's language, so the settings read the same as in the other
  * CoinsPay modules; inputs are plain HTML for Joomla 3 (Bootstrap 2) and 4 to 6 (Bootstrap 5).
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

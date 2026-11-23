@@ -1,6 +1,9 @@
 <?php
 /**
  * Currencies CoinsPay accepts prices in, with their decimals; cached for 12 hours.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

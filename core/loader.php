@@ -2,6 +2,9 @@
 /**
  * Loads the CoinsPay core, and the Joomla layer when Joomla runs (unit tests load the core
  * alone). Guarded: two shops of one site may both bring the core.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

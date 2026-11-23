@@ -2,6 +2,9 @@
 /**
  * The CoinsPay panel at the top of the settings: state, connection, webhook, test buyer, polling,
  * last invoices. Nothing is saved from it.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

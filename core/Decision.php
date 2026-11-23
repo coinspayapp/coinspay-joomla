@@ -6,6 +6,9 @@
  * The rules are those of the WooCommerce plugin, with the fixes of its security review:
  * a paid invoice is checked against the order total now, money for an order the store
  * cancelled does not ship it, a test payment completes only orders of the test buyer.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

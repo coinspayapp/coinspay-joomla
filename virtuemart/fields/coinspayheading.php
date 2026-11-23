@@ -1,6 +1,9 @@
 <?php
 /**
  * A heading between groups of the CoinsPay settings.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

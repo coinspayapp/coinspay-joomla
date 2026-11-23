@@ -3,6 +3,9 @@
  * Texts of the module (order notes, the settings screen, buyer messages) in English or
  * Russian: lang/en.php and lang/ru.php. The module keeps its own dictionaries instead of the
  * translation table of LiteCart, so a fresh install speaks Russian without importing anything.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

@@ -2,6 +2,9 @@
 /**
  * The webhook receiver. The event only says which invoice changed: its state is fetched from
  * CoinsPay with the store's own key, so a forged or replayed event changes nothing.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

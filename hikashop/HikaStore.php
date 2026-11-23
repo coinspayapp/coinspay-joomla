@@ -4,6 +4,9 @@
  * class of HikaShop (history, e-mails, stock as the shop is set up), settings come from the
  * payment method. Order statuses are namekeys in HikaShop (created, confirmed); the core works
  * with the ids of #__hikashop_orderstatus.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

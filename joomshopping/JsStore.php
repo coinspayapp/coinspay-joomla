@@ -3,6 +3,9 @@
  * The core on JoomShopping 4 (Joomla 3) and 5 (Joomla 4 to 6): orders are read with SQL, a new
  * status goes the way JoomShopping finishes a paid order (the order is "created", the coupon used,
  * the order e-mail sent, stock and history by its status model). Order statuses are ids already.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

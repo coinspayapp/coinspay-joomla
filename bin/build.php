@@ -9,6 +9,8 @@
  *   coinspay-hikashop-<version>.zip      plg_hikashoppayment_coinspay + plg_task_coinspayhika
  *   coinspay-joomshopping-<version>.zip  file_coinspay_joomshopping (pm_coinspay) + plg_task_coinspayjs
  *
+ * and updates/coinspay-<shop>.xml, the update server of each package for that version.
+ *
  *   php bin/build.php
  */
 $root = dirname(__DIR__);
@@ -62,6 +64,34 @@ function fail($message) {
 	exit(1);
 }
 
+/** The update server of a package for Joomla: the version, its release archive and the checksum. */
+function update_xml($key, $name, $version, $zip) {
+	$release = 'https://github.com/coinspayapp/coinspay-joomla/releases';
+	$lines = array(
+		'<?xml version="1.0" encoding="utf-8"?>',
+		'<updates>',
+		"\t<update>",
+		"\t\t<name>CoinsPay for $name</name>",
+		"\t\t<description>Crypto payments for $name through CoinsPay</description>",
+		"\t\t<element>pkg_coinspay_$key</element>",
+		"\t\t<type>package</type>",
+		"\t\t<client>site</client>",
+		"\t\t<version>$version</version>",
+		"\t\t<infourl title=\"CoinsPay for $name $version\">$release/tag/v$version</infourl>",
+		"\t\t<downloads>",
+		"\t\t\t<downloadurl type=\"full\" format=\"zip\">$release/download/v$version/coinspay-$key-$version.zip</downloadurl>",
+		"\t\t</downloads>",
+		"\t\t<sha512>" . hash_file('sha512', $zip) . '</sha512>',
+		"\t\t" . '<targetplatform name="joomla" version="(3\.10|[456]\.)"/>',
+		"\t\t<php_minimum>7.0</php_minimum>",
+		"\t\t<maintainer>CoinsPay</maintainer>",
+		"\t\t<maintainerurl>https://coinspay.app</maintainerurl>",
+		"\t</update>",
+		'</updates>',
+	);
+	return implode("\n", $lines) . "\n";
+}
+
 function check_version($file, $version) {
 	if (!preg_match('#<version>' . preg_quote($version, '#') . '</version>#', file_get_contents($file))) {
 		fail(basename($file) . ': the version is not ' . $version);
@@ -105,7 +135,13 @@ foreach (array('vm', 'hika', 'js') as $code) {
 	check_version($build . '/plg_task_coinspay' . $code . '/coinspay' . $code . '.xml', $version);
 }
 
-// Every PHP file starts with the guard of Joomla (JED checks it) and keeps to Joomla 3 to 6 and PHP 7.0.
+// Each extension carries the GPL text (JED: the licence goes with the code).
+foreach (array('plg_vmpayment_coinspay', 'plg_hikashoppayment_coinspay', 'coinspay_joomshopping', 'plg_task_coinspayvm', 'plg_task_coinspayhika', 'plg_task_coinspayjs') as $part) {
+	copy($root . '/LICENSE', $build . '/' . $part . '/LICENSE');
+}
+
+// Every PHP file starts with the GPL notice and the guard of Joomla (JED rules PH1 and PH2) and
+// keeps to Joomla 3 to 6 and PHP 7.0.
 $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($build, FilesystemIterator::SKIP_DOTS));
 foreach ($files as $file) {
 	if (substr($file->getFilename(), -4) !== '.php') {
@@ -114,6 +150,9 @@ foreach ($files as $file) {
 	$code = file_get_contents($file->getPathname());
 	if (strpos($code, "defined('_JEXEC') or die;") === false) {
 		fail('no _JEXEC guard: ' . substr($file->getPathname(), strlen($build) + 1));
+	}
+	if (strpos(substr($code, 0, 1500), 'GNU General Public License') === false) {
+		fail('no GPL notice at the top: ' . substr($file->getPathname(), strlen($build) + 1));
 	}
 	foreach (array('/\bJ(Factory|Text|Uri|Route|Log|Version|Http|Table|Form|Language)::/', '/::class\b/', '/\bfn\s*\(/', '/\?->/', '/\bmatch\s*\(/', '/\?\?=/') as $pattern) {
 		if (preg_match($pattern, $code, $m)) {
@@ -137,6 +176,9 @@ $packages = array(
 		array('plg_task_coinspayjs', '<file type="plugin" id="coinspayjs" group="task">plg_task_coinspayjs.zip</file>'),
 	)),
 );
+// Joomla looks for new versions on the update server of the package (JED requires one): a file per
+// shop in updates/ of the public repository, written with the checksum of the archive just built.
+$updates = 'https://raw.githubusercontent.com/coinspayapp/coinspay-joomla/main/updates/coinspay-%s.xml';
 $template = file_get_contents($root . '/package/pkg.xml');
 $script = file_get_contents($root . '/package/script.php');
 foreach ($packages as $key => $package) {
@@ -153,6 +195,7 @@ foreach ($packages as $key => $package) {
 	$upper = 'PKG_COINSPAY_' . strtoupper($key);
 	file_put_contents($dir . '/pkg_coinspay_' . $key . '.xml', strtr($template, array(
 		'{KEY}' => $key, '{UPPER}' => $upper, '{NAME}' => $name, '{VERSION}' => $version, '{FILES}' => implode("\n", $files),
+			'{UPDATES}' => sprintf($updates, $key),
 	)));
 	file_put_contents($dir . '/script.php', strtr($script, array('pkg_coinspay_SHOPKEY' => 'pkg_coinspay_' . $key, "'SHOPCODE'" => "'" . $code . "'", "'SHOPNAME'" => "'" . $name . "'")));
 	foreach (array('en-GB' => 'Crypto payments for ' . $name . ' through CoinsPay: USDT, BTC, ETH and 30+ coins, the money goes straight to your wallets.',
@@ -166,7 +209,12 @@ foreach ($packages as $key => $package) {
 	copy($root . '/README.md', $dir . '/README.md');
 	copy_tree($root . '/docs', $dir . '/docs');
 	if ($zips) {
-		zip_dir($dir, $dist . '/coinspay-' . $key . '-' . $version . '.zip');
+		$zip = $dist . '/coinspay-' . $key . '-' . $version . '.zip';
+		zip_dir($dir, $zip);
+		if (!is_dir($root . '/updates')) {
+			mkdir($root . '/updates', 0755, true);
+		}
+		file_put_contents($root . '/updates/coinspay-' . $key . '.xml', update_xml($key, $name, $version, $zip));
 	}
 }
 

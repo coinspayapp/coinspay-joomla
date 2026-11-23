@@ -4,6 +4,9 @@
  * the webhook (POST with x-cpay-signature), polling by cron (GET key=) and the test buyer link
  * (GET test=). Each shop routes them to its own address and gives a factory of plugins:
  * function (int $methodId): ?CoinsPay_Plugin.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 
@@ -15,6 +18,19 @@ class CoinsPay_JoomlaFront {
 
 	/** The cron address is answered at most this often (a burst of calls polls once). */
 	const CRON_EVERY = 60;
+
+	/**
+	 * A parameter of the request as a string, null when it is absent or not a single value. Read
+	 * through the input of Joomla (JED asks for it instead of superglobals).
+	 *
+	 * @param string $name
+	 * @param string $from get, post or cookie
+	 * @return string|null
+	 */
+	public static function param($name, $from = 'get') {
+		$value = Factory::getApplication()->input->$from->get($name, null, 'raw');
+		return is_scalar($value) ? (string)$value : null;
+	}
 
 	/**
 	 * Dispatches a request to the address of the module and ends it.
@@ -29,12 +45,14 @@ class CoinsPay_JoomlaFront {
 		if ($method === 'POST') {
 			self::answer(self::webhook((int)$methodId, $factory));
 		}
-		if (isset($_GET['key'])) {
-			self::answer(self::cron((string)$_GET['key'], $factory, $methods));
+		$key = self::param('key');
+		if ($key !== null) {
+			self::answer(self::cron($key, $factory, $methods));
 		}
-		if (isset($_GET['test'])) {
+		$test = self::param('test');
+		if ($test !== null) {
 			$plugin = call_user_func($factory, (int)$methodId);
-			$ok = $plugin && self::becomeTestBuyer($plugin, (string)$_GET['test']);
+			$ok = $plugin && self::becomeTestBuyer($plugin, $test);
 			$app = Factory::getApplication();
 			$text = $plugin ? $plugin->buyerText() : new CoinsPay_Text('en');
 			$app->enqueueMessage($text->t($ok ? 'catalog_test_on' : 'catalog_test_bad'), $ok ? 'message' : 'error');
@@ -138,7 +156,8 @@ class CoinsPay_JoomlaFront {
 	}
 
 	public static function isTestBuyer(CoinsPay_Plugin $plugin) {
-		return isset($_COOKIE[self::TEST_COOKIE]) && $plugin->tokens->checkTestBuyer((string)$_COOKIE[self::TEST_COOKIE]);
+		$value = self::param(self::TEST_COOKIE, 'cookie');
+		return $value !== null && $plugin->tokens->checkTestBuyer($value);
 	}
 
 	/**

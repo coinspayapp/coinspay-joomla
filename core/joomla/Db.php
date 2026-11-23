@@ -2,6 +2,9 @@
 /**
  * The database of Joomla 3 to 6 for the core: plain SQL with full table names. Factory::getDbo()
  * is in every version up to 6 (deprecated, gone in 7); the container is the way after it.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

@@ -1,6 +1,9 @@
 <?php
 /**
  * Client of the CoinsPay merchant API, on cURL (LiteCart requires the extension).
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

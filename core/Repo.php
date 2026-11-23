@@ -3,6 +3,9 @@
  * The plugin's tables: invoices of orders and a small key-value store. Plain SQL that runs on
  * MySQL 5.x–8.x and MariaDB; times are Unix seconds, so no zero dates for strict SQL modes.
  * Rows carry the id of the payment method ("shop_id"): each method has its own keys.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

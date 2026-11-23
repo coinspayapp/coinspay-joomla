@@ -2,6 +2,9 @@
 /**
  * What the core needs from the shop. The core itself makes no Joomla or shop calls, so it runs
  * in unit tests; the VirtueMart, HikaShop and JoomShopping layers implement this.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

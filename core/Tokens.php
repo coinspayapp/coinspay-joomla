@@ -1,6 +1,9 @@
 <?php
 /**
  * Signed values of the plugin's own links, keyed by the secret made on install.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

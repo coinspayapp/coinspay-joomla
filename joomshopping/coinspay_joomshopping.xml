@@ -3,11 +3,12 @@
 	<name>file_coinspay_joomshopping</name>
 	<element>coinspay_joomshopping</element>
 	<author>CoinsPay</author>
+	<authorEmail>support@coinspay.app</authorEmail>
 	<authorUrl>https://coinspay.app</authorUrl>
 	<creationDate>2026-11</creationDate>
 	<copyright>Copyright (C) 2026 CoinsPay</copyright>
 	<license>GNU General Public License version 3 or later; see LICENSE</license>
-	<version>0.1.1</version>
+	<version>0.1.2</version>
 	<description>FILE_COINSPAY_JOOMSHOPPING_XML_DESCRIPTION</description>
 	<scriptfile>script.php</scriptfile>
 	<fileset>
@@ -18,7 +19,7 @@
 		</files>
 	</fileset>
 	<languages folder="language">
-		<language tag="en-GB">en-GB/en-GB.file_coinspay_joomshopping.sys.ini</language>
-		<language tag="ru-RU">ru-RU/ru-RU.file_coinspay_joomshopping.sys.ini</language>
+		<language tag="en-GB">en-GB/en-GB.files_coinspay_joomshopping.sys.ini</language>
+		<language tag="ru-RU">ru-RU/ru-RU.files_coinspay_joomshopping.sys.ini</language>
 	</languages>
 </extension>

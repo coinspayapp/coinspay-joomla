@@ -4,6 +4,9 @@
  * model of VirtueMart (stock, e-mails, invoices as the shop is set up), settings come from the
  * payment method. Order statuses are codes in VirtueMart (P, C, X); the core works with the ids
  * of #__virtuemart_orderstates.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

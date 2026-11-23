@@ -1,4 +1,8 @@
 <?php
+/**
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
+ */
 // Texts of the CoinsPay module in English: order notes, messages to the buyer, the connection
 // check, the storefront (catalog_ keys) and the settings (admin_ keys).
 defined('_JEXEC') or die;

@@ -1,6 +1,9 @@
 <?php
 /**
  * An error of the CoinsPay API or of the way to it.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

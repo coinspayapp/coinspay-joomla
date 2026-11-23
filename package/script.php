@@ -71,6 +71,8 @@ class pkg_coinspay_SHOPKEYInstallerScript {
 			return;
 		}
 		$now = Factory::getDate()->toSql();
+		// The scheduler exists from Joomla 4.1, where the identity of the application replaces getUser().
+		$user = Factory::getApplication()->getIdentity();
 		$values = array(
 			'title' => 'CoinsPay: check invoices (' . self::SHOP_NAME . ')',
 			'type' => self::routine(),
@@ -81,7 +83,7 @@ class pkg_coinspay_SHOPKEYInstallerScript {
 			'params' => '{"individual_log":false,"log_file":"","notifications":{"success_mail":"0","failure_mail":"0","fatal_failure_mail":"1","orphan_mail":"1"}}',
 			'note' => '',
 			'created' => $now,
-			'created_by' => (int)Factory::getUser()->id,
+			'created_by' => $user ? (int)$user->id : 0,
 		);
 		$columns = array();
 		foreach ($db->setQuery('SHOW COLUMNS FROM #__scheduler_tasks')->loadAssocList() as $column) {

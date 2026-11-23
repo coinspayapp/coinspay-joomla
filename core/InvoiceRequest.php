@@ -1,6 +1,9 @@
 <?php
 /**
  * Body of POST /invoices from plain order data; no shop calls, so it runs in unit tests.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 
@@ -20,7 +23,7 @@ class CoinsPay_InvoiceRequest {
 		foreach ($order['items'] as $item) {
 			$name = trim(html_entity_decode(strip_tags((string)$item['name']), ENT_QUOTES, 'UTF-8'));
 			if ($name !== '') {
-				$lines[] = $name . " \xC3\x97 " . CoinsPay_Util::normalize((string)$item['quantity']);
+				$lines[] = $name . ' × ' . CoinsPay_Util::normalize((string)$item['quantity']);
 			}
 		}
 

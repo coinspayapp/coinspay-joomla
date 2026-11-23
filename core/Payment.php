@@ -2,6 +2,9 @@
 /**
  * The invoice of an order when the buyer goes to pay it: right after the order is placed, or
  * again from the order page while it is unpaid.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

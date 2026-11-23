@@ -1,12 +1,15 @@
 <?php
 /**
  * The core assembled for one shop.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 
 class CoinsPay_Plugin {
 
-	const VERSION = '0.1.1';
+	const VERSION = '0.1.2';
 
 	/** @var CoinsPay_Store */
 	public $store;

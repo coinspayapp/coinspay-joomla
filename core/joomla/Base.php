@@ -2,6 +2,9 @@
 /**
  * What the three shop layers share: the database, the settings of a payment method, the module
  * secret, languages and the log. A shop layer adds orders, statuses and its addresses.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

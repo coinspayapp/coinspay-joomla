@@ -2,6 +2,9 @@
 /**
  * Asks CoinsPay about open invoices when webhooks do not arrive: they are not set up, the
  * store was in maintenance mode, a firewall dropped them.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

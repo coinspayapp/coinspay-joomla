@@ -3,6 +3,9 @@
  * The order status of an invoice event (event="paid"), or the statuses that cancel an order
  * (multiple="true"). Options are the order statuses of VirtueMart by id; optional events offer
  * "keep the status", the paid-like ones "as Paid".
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

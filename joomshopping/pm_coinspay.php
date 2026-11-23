@@ -24,7 +24,10 @@ class pm_coinspay extends PaymentRoot {
 	 * method, so the buyer reads why instead.
 	 */
 	public function checkPaymentInfo($params, $pmconfigs) {
-		$class = isset($_POST['payment_method']) ? (string)$_POST['payment_method'] : CoinsPay_JsStore::SCRIPT;
+		$class = CoinsPay_JoomlaFront::param('payment_method', 'post');
+		if ($class === null) {
+			$class = CoinsPay_JsStore::SCRIPT;
+		}
 		$methodId = (int)CoinsPay_JoomlaDb::value('SELECT payment_id FROM `' . CoinsPay_JoomlaDb::prefix() . 'jshopping_payment_method` WHERE payment_class = ' . CoinsPay_JoomlaDb::quote($class));
 		$plugin = CoinsPay_JsStore::plugin($methodId);
 		if (!$plugin) {
@@ -45,7 +48,7 @@ class pm_coinspay extends PaymentRoot {
 	 * the module, then the fields.
 	 */
 	public function showAdminFormParams($params) {
-		$methodId = isset($_GET['payment_id']) ? (int)$_GET['payment_id'] : 0;
+		$methodId = (int)CoinsPay_JoomlaFront::param('payment_id');
 		$plugin = $methodId ? CoinsPay_JsStore::plugin($methodId) : null;
 		$t = new CoinsPay_Text(CoinsPay_JoomlaStore::lang(Factory::getLanguage()->getTag()));
 		$store = $plugin ? $plugin->store : new CoinsPay_JsStore(0, array());
@@ -116,8 +119,8 @@ class pm_coinspay extends PaymentRoot {
 	 * buyer back from the payment page, who goes on to the finish page of JoomShopping.
 	 */
 	public function getUrlParams($pmconfigs) {
-		$methodId = isset($_GET['cps']) ? (int)$_GET['cps'] : 0;
-		$act = isset($_GET['act']) ? (string)$_GET['act'] : '';
+		$methodId = (int)CoinsPay_JoomlaFront::param('cps');
+		$act = (string)CoinsPay_JoomlaFront::param('act');
 		$plugin = CoinsPay_JsStore::plugin($methodId);
 		if ($act === 'notify') {
 			if (!$plugin) {
@@ -137,10 +140,10 @@ class pm_coinspay extends PaymentRoot {
 		if (!$plugin || $act !== 'return') {
 			$app->redirect($cart);
 		}
-		$orderId = isset($_GET['cpo']) ? (int)$_GET['cpo'] : 0;
+		$orderId = (int)CoinsPay_JoomlaFront::param('cpo');
 		$params = array('order_id' => $orderId, 'hash' => '', 'checkHash' => 0, 'checkReturnParams' => 0);
 		$buyer = $plugin->buyerText();
-		$order = $orderId && $plugin->tokens->checkReturn($orderId, isset($_GET['cpt']) ? (string)$_GET['cpt'] : '') ? $plugin->store->order($orderId) : null;
+		$order = $orderId && $plugin->tokens->checkReturn($orderId, (string)CoinsPay_JoomlaFront::param('cpt')) ? $plugin->store->order($orderId) : null;
 		if (!$order) {
 			$app->enqueueMessage($buyer->t('error_order'), 'error');
 			$app->redirect(\Joomla\CMS\Uri\Uri::root());

@@ -3,6 +3,7 @@
 	<name>{UPPER}</name>
 	<packagename>coinspay_{KEY}</packagename>
 	<author>CoinsPay</author>
+	<authorEmail>support@coinspay.app</authorEmail>
 	<authorUrl>https://coinspay.app</authorUrl>
 	<creationDate>2026-11</creationDate>
 	<copyright>Copyright (C) 2026 CoinsPay</copyright>
@@ -18,4 +19,7 @@
 		<language tag="en-GB">en-GB/en-GB.pkg_coinspay_{KEY}.sys.ini</language>
 		<language tag="ru-RU">ru-RU/ru-RU.pkg_coinspay_{KEY}.sys.ini</language>
 	</languages>
+	<updateservers>
+		<server type="extension" priority="1" name="CoinsPay for {NAME}">{UPDATES}</server>
+	</updateservers>
 </extension>

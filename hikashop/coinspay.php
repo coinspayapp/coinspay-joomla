@@ -182,16 +182,18 @@ class plgHikashoppaymentCoinspay extends hikashopPaymentPlugin {
 	 * back from the payment page (cpo= & cpt=).
 	 */
 	public function onPaymentNotification(&$statuses) {
-		$methodId = isset($_GET['cps']) ? (int)$_GET['cps'] : 0;
+		$methodId = (int)CoinsPay_JoomlaFront::param('cps');
 		$plugin = CoinsPay_HikaStore::plugin($methodId);
 		$app = Factory::getApplication();
 		if (!$plugin) {
 			CoinsPay_JoomlaFront::answer(array(404, 'no such payment method'));
 		}
-		if (isset($_GET['cpo'], $_GET['cpt']) && (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] === 'GET')) {
+		$cpo = CoinsPay_JoomlaFront::param('cpo');
+		$cpt = CoinsPay_JoomlaFront::param('cpt');
+		if ($cpo !== null && $cpt !== null && (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] === 'GET')) {
 			$buyer = $plugin->buyerText();
-			$orderId = (int)$_GET['cpo'];
-			$order = $orderId && $plugin->tokens->checkReturn($orderId, (string)$_GET['cpt']) ? $plugin->store->order($orderId) : null;
+			$orderId = (int)$cpo;
+			$order = $orderId && $plugin->tokens->checkReturn($orderId, $cpt) ? $plugin->store->order($orderId) : null;
 			if (!$order) {
 				$app->enqueueMessage($buyer->t('error_order'), 'error');
 				$app->redirect(\Joomla\CMS\Uri\Uri::root());

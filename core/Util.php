@@ -1,6 +1,9 @@
 <?php
 /**
  * Small helpers of the CoinsPay core. PHP 5.3 syntax: the core runs from LiteCart 2.5 on PHP 5.6 to LiteCart 2.7 on PHP 8.5.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 
@@ -111,7 +114,7 @@ class CoinsPay_Util {
 		if (self::length($text) <= $max) {
 			return $text;
 		}
-		return rtrim(self::cut($text, $max - 1)) . "\xE2\x80\xA6";
+		return rtrim(self::cut($text, $max - 1)) . '…';
 	}
 
 	/**

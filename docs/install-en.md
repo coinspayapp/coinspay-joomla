@@ -38,6 +38,10 @@ Joomla 4.1+: the task "CoinsPay: check invoices" runs every 5 minutes as people 
 
 Joomla 3: add the cron address shown in the panel to the cron of your hosting, every 5 minutes.
 
+## Updates
+
+New versions show in System → Update → Extensions and install from there; the settings stay. Before 0.1.2 there was no update server: upload the new archive over the installed package once.
+
 ## Removal
 
 Uninstall the package "CoinsPay for <shop>" in System → Manage → Extensions, when no CoinsPay invoice is waiting for payment. It removes the module, the task and its tables; the order statuses "Awaiting crypto payment" and "Crypto payment review" stay.

@@ -1,4 +1,8 @@
 <?php
+/**
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
+ */
 // Тексты модуля CoinsPay на русском: сообщения к заказу, сообщения покупателю, проверка
 // подключения, витрина (ключи catalog_) и страница настроек (ключи admin_).
 defined('_JEXEC') or die;

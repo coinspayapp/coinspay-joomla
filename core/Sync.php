@@ -1,6 +1,9 @@
 <?php
 /**
  * Applies the state of an invoice to its order: lock → fresh order → decision → order history.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

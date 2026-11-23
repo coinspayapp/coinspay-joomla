@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<updates>
+	<update>
+		<name>CoinsPay for VirtueMart</name>
+		<description>Crypto payments for VirtueMart through CoinsPay</description>
+		<element>pkg_coinspay_virtuemart</element>
+		<type>package</type>
+		<client>site</client>
+		<version>0.1.2</version>
+		<infourl title="CoinsPay for VirtueMart 0.1.2">https://github.com/coinspayapp/coinspay-joomla/releases/tag/v0.1.2</infourl>
+		<downloads>
+			<downloadurl type="full" format="zip">https://github.com/coinspayapp/coinspay-joomla/releases/download/v0.1.2/coinspay-virtuemart-0.1.2.zip</downloadurl>
+		</downloads>
+		<sha512>636eeb59dfce84637734462399cb656f6d2d0a48dfbdd67b34cd3eba0e696b9321109b04fb63bc0d3a39b0c831499533bf6735bd44aed1e883b8e6c1e5c297e7</sha512>
+		<targetplatform name="joomla" version="(3\.10|[456]\.)"/>
+		<php_minimum>7.0</php_minimum>
+		<maintainer>CoinsPay</maintainer>
+		<maintainerurl>https://coinspay.app</maintainerurl>
+	</update>
+</updates>

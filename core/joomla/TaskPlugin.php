@@ -4,6 +4,9 @@
  * the payment methods of the shop. A trait, used with TaskPluginTrait by the task plugin of each
  * shop (TaskPluginTrait reads self::TASKS_MAP of the class that uses it). Loaded only by the task
  * plugins, which Joomla 3 never runs.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

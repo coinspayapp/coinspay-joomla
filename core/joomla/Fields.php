@@ -3,6 +3,9 @@
  * The settings of a payment method for the shops that draw them from PHP (HikaShop,
  * JoomShopping): the list of fields with labels and help from the dictionary of the module, and
  * the HTML of each control. VirtueMart draws the same fields from its XML form.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

@@ -2,6 +2,9 @@
 /**
  * Plugin settings and the map "invoice event → order status" that the store owner sets up:
  * stores have their own order statuses, and the standard ones may be renamed or deleted.
+ *
+ * @copyright Copyright (C) 2026 CoinsPay
+ * @license   GNU General Public License version 3 or later; see LICENSE
  */
 defined('_JEXEC') or die;
 

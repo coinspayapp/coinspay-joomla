@@ -12,6 +12,13 @@ defined('_JEXEC') or die;
 class coinspay_joomshoppingInstallerScript {
 
 	public function postflight($type, $parent) {
+		// Up to 0.1.1 the language files were file_coinspay_joomshopping; Joomla reads files_<element>.
+		foreach (array('en-GB', 'ru-RU') as $tag) {
+			$old = JPATH_SITE . '/language/' . $tag . '/' . $tag . '.file_coinspay_joomshopping.sys.ini';
+			if (is_file($old)) {
+				@unlink($old);
+			}
+		}
 		if (!in_array($type, array('install', 'update', 'discover_install'), true) || !self::boot()) {
 			return true;
 		}
