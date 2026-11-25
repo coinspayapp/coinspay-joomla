@@ -29,6 +29,7 @@ if (!class_exists('CoinsPay_Plugin', false)) {
 	require_once $coinspay_dir . '/Plugin.php';
 	if (defined('JPATH_BASE')) {
 		require_once $coinspay_dir . '/joomla/Db.php';
+		require_once $coinspay_dir . '/joomla/Text.php';
 		require_once $coinspay_dir . '/joomla/Base.php';
 		require_once $coinspay_dir . '/joomla/Front.php';
 		require_once $coinspay_dir . '/joomla/Panel.php';

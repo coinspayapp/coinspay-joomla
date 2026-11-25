@@ -26,7 +26,7 @@ class coinspay_joomshoppingInstallerScript {
 			$store = new CoinsPay_JsStore(0, array());
 			$store->install();
 			self::addMethod();
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			\Joomla\CMS\Factory::getApplication()->enqueueMessage('CoinsPay: ' . $e->getMessage(), 'warning');
 		}
 		return true;
@@ -40,7 +40,7 @@ class coinspay_joomshoppingInstallerScript {
 			$db->setQuery('DROP TABLE IF EXISTS #__coinspay_js_kv')->execute();
 			// Orders keep their payment method: it stays, unpublished, and an install again takes it back.
 			$db->setQuery('UPDATE #__jshopping_payment_method SET payment_publish = 0 WHERE scriptname = ' . $db->quote('pm_coinspay') . ' OR payment_class = ' . $db->quote('pm_coinspay'))->execute();
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			\Joomla\CMS\Factory::getApplication()->enqueueMessage('CoinsPay: ' . $e->getMessage(), 'warning');
 		}
 		return true;
@@ -52,8 +52,9 @@ class coinspay_joomshoppingInstallerScript {
 		if (CoinsPay_JsStore::methods()) {
 			return;
 		}
-		$en = new CoinsPay_Text('en');
-		$ru = new CoinsPay_Text('ru');
+		$store = new CoinsPay_JsStore(0, array());
+		$en = $store->textIn('en-GB');
+		$ru = $store->textIn('ru-RU');
 		$set = array(
 			'payment_code' => 'coinspay',
 			'payment_class' => CoinsPay_JsStore::SCRIPT,

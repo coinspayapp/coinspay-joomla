@@ -81,7 +81,7 @@ class CoinsPay_Poller {
 				if (++$failures >= 3) {
 					break;
 				}
-			} catch (Exception $e) {
+			} catch (Throwable $e) {
 				$this->store->log(sprintf('poll of invoice %s failed: %s', $row['invoice_id'], $e->getMessage()), true);
 			}
 		}

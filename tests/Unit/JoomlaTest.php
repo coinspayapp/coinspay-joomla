@@ -6,6 +6,7 @@
 use PHPUnit\Framework\TestCase;
 
 require_once dirname(dirname(__DIR__)) . '/core/joomla/Db.php';
+require_once dirname(dirname(__DIR__)) . '/core/joomla/Text.php';
 require_once dirname(dirname(__DIR__)) . '/core/joomla/Base.php';
 require_once dirname(dirname(__DIR__)) . '/core/joomla/Front.php';
 require_once dirname(dirname(__DIR__)) . '/core/joomla/Fields.php';
@@ -60,6 +61,37 @@ class JoomlaTest extends TestCase {
 		$this->assertFalse(CoinsPay_JoomlaFields::keyLooksRight('cpk_x"><script>'));
 	}
 
+	public function test_api_address_needs_https_outside_the_private_network() {
+		foreach (array('', 'https://coinspay.app/api/v1', 'HTTPS://pay.example.com:8443/api/v1', 'http://localhost:3470/api/v1', 'http://127.0.0.1/api/v1',
+			'http://host.docker.internal:3470/api/v1', 'http://192.168.0.5/api/v1', 'http://10.1.2.3/api/v1', 'http://[::1]:3470/api/v1') as $url) {
+			$this->assertTrue(CoinsPay_JoomlaFields::apiUrlOk($url), $url);
+		}
+		foreach (array('http://coinspay.app/api/v1', 'http://8.8.8.8/api/v1', 'ftp://coinspay.app', 'coinspay.app/api/v1', 'javascript:alert(1)', 'https://') as $url) {
+			$this->assertFalse(CoinsPay_JoomlaFields::apiUrlOk($url), $url);
+		}
+	}
+
+	public function test_a_wrong_key_or_address_keeps_the_saved_one() {
+		$t = new CoinsPay_Text('en');
+		$saved = array('api_key' => 'cpk_live_old', 'api_url' => 'https://pay.example.com/api/v1');
+		list($params, $errors) = CoinsPay_JoomlaFields::guard(array('api_key' => 'sk_live_new', 'api_url' => 'http://pay.example.com/api/v1', 'lifetime' => 30), $saved, $t);
+		$this->assertSame(array('api_key' => 'cpk_live_old', 'api_url' => 'https://pay.example.com/api/v1', 'lifetime' => 30), $params);
+		$this->assertSame(array($t->t('admin_bad_key_format'), $t->t('admin_bad_api_url')), $errors);
+
+		list($params, $errors) = CoinsPay_JoomlaFields::guard(array('api_key' => 'cpk_test_new', 'api_url' => ''), $saved, $t);
+		$this->assertSame(array('api_key' => 'cpk_test_new', 'api_url' => ''), $params);
+		$this->assertSame(array(), $errors);
+
+		list($params) = CoinsPay_JoomlaFields::guard(array('api_key' => 'nope'), array(), $t);
+		$this->assertSame('', $params['api_key']);
+	}
+
+	public function test_a_translation_with_other_placeholders_keeps_the_values() {
+		$text = new BrokenTranslation('en');
+		$this->assertSame('Rechnung Nr. %1$s %2$s %3$s 17 5 USD', $text->t('note_created', '17', '5 USD'));
+		$this->assertSame('invoice No. 17 created for 5 USD. Waiting for the payment.', (new CoinsPay_Text('en'))->t('note_created', '17', '5 USD'));
+	}
+
 	public function test_language_of_a_tag() {
 		$this->assertSame('ru', CoinsPay_JoomlaStore::lang('ru-RU'));
 		$this->assertSame('en', CoinsPay_JoomlaStore::lang('en-GB'));
@@ -93,5 +125,13 @@ class JoomlaTest extends TestCase {
 		$this->assertStringContainsString('SELECT DISTINCT shop_id FROM `jos_coinspay_vm_invoice`', $sql);
 		$this->assertStringContainsString('SET next_poll = NULL WHERE shop_id = 7', $sql);
 		$this->assertStringContainsString('REPLACE INTO `jos_coinspay_vm_kv` SET k = \'cron_last\'', $sql);
+	}
+}
+
+/** A translator's string that asks for more values than the module gives. */
+final class BrokenTranslation extends CoinsPay_Text {
+
+	protected function lookup($key) {
+		return $key === 'note_created' ? 'Rechnung Nr. %1$s %2$s %3$s' : parent::lookup($key);
 	}
 }

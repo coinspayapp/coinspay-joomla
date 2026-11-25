@@ -101,7 +101,7 @@ class plgVmPaymentCoinspay extends vmPSPlugin {
 			$store->log(sprintf('order %d: invoice not created: %s', $orderId, $e->summary()), true);
 			$this->backToCart($cart, CoinsPay_Payment::errorMessage($e, $buyer));
 			return false;
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			$store->log(sprintf('order %d: invoice not created: %s', $orderId, $e->getMessage()), true);
 			$this->backToCart($cart, $buyer->t('error_failed'));
 			return false;
@@ -210,7 +210,7 @@ class plgVmPaymentCoinspay extends vmPSPlugin {
 			try {
 				$store = new CoinsPay_VmStore(0, array());
 				$store->install();
-			} catch (Exception $e) {
+			} catch (Throwable $e) {
 				Factory::getApplication()->enqueueMessage('CoinsPay: ' . $e->getMessage(), 'error');
 			}
 		}

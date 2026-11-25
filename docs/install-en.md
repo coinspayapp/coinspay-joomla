@@ -14,7 +14,7 @@ In the administrator of Joomla open System → Install → Extensions (Extension
 
 ## 2. Make the payment method
 
-- VirtueMart: VirtueMart → Shop → Payment Methods → New. Enter the name buyers see (for example "Crypto: USDT, BTC, ETH"), choose "VirtueMart - CoinsPay" as the payment method, set Published to Yes and save. Then open the Configuration tab.
+- VirtueMart: VirtueMart → Shop → Payment Methods → New. Enter the name buyers see (for example "Crypto: USDT, BTC, ETH"), choose "CoinsPay for VirtueMart" as the payment method, set Published to Yes and save. Then open the Configuration tab.
 - HikaShop: Components → HikaShop → System → Payment methods → New → CoinsPay.
 - JoomShopping: Components → JoomShopping → Options → Payments → "Cryptocurrency". The installation made it, unpublished.
 

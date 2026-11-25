@@ -1,6 +1,6 @@
 <?php
 /**
- * Small helpers of the CoinsPay core. PHP 5.3 syntax: the core runs from LiteCart 2.5 on PHP 5.6 to LiteCart 2.7 on PHP 8.5.
+ * Small helpers of the CoinsPay core (PHP 7.0 to 8.5).
  *
  * @copyright Copyright (C) 2026 CoinsPay
  * @license   GNU General Public License version 3 or later; see LICENSE
@@ -10,26 +10,14 @@ defined('_JEXEC') or die;
 class CoinsPay_Util {
 
 	/**
-	 * Constant-time string comparison (hash_equals came with PHP 5.6).
+	 * Constant-time string comparison.
 	 *
 	 * @param string $known
 	 * @param string $given
 	 * @return bool
 	 */
 	public static function equals($known, $given) {
-		$known = (string)$known;
-		$given = (string)$given;
-		if (function_exists('hash_equals')) {
-			return hash_equals($known, $given); // phpcs:ignore PHPCompatibility.FunctionUse.NewFunctions.hash_equalsFound -- guarded by function_exists
-		}
-		if (strlen($known) !== strlen($given)) {
-			return false;
-		}
-		$diff = 0;
-		for ($i = 0, $n = strlen($known); $i < $n; $i++) {
-			$diff |= ord($known[$i]) ^ ord($given[$i]);
-		}
-		return $diff === 0;
+		return hash_equals((string)$known, (string)$given);
 	}
 
 	/**
@@ -146,7 +134,7 @@ class CoinsPay_Util {
 	}
 
 	/**
-	 * JSON for the API (PHP 5.3 has no JSON_UNESCAPED_* flags; the API reads escaped text the same).
+	 * JSON for the API.
 	 *
 	 * @param mixed $data
 	 * @return string

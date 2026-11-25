@@ -120,7 +120,7 @@ class CoinsPay_JoomlaPanel {
 	 */
 	private function check($force) {
 		$settings = $this->plugin->settings;
-		$key = 'check_' . md5($settings->apiUrl() . '|' . $settings->apiKey() . '|' . $this->store->adminLanguage());
+		$key = 'check_' . md5($settings->apiUrl() . '|' . $settings->apiKey() . '|' . $this->store->adminTag());
 		if (!$force) {
 			$cached = json_decode((string)$this->plugin->repo->kvGet($key, self::CHECK_EVERY), true);
 			if (is_array($cached) && isset($cached['lines'])) {
@@ -175,7 +175,7 @@ class CoinsPay_JoomlaPanel {
 				$invoice = $this->plugin->settings->client()->invoice($invoiceId);
 				$this->plugin->sync->apply($invoice);
 				return $t->t('admin_refreshed', $t->t('admin_invoice_' . CoinsPay_Util::value($invoice, 'status')));
-			} catch (Exception $e) {
+			} catch (Throwable $e) {
 				$this->store->log('refresh from the admin: ' . $e->getMessage(), true);
 				return $t->t('admin_refresh_failed');
 			}

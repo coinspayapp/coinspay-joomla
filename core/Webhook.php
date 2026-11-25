@@ -90,7 +90,7 @@ class CoinsPay_Webhook {
 			}
 			$this->store->log(sprintf('webhook %s for invoice %s: %s', $type, $invoiceId, $e->summary()), true);
 			return array(503, 'CoinsPay API is not available, retry later');
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			$this->store->log(sprintf('webhook %s for invoice %s failed: %s', $type, $invoiceId, $e->getMessage()), true);
 			return array(500, 'processing failed, retry later');
 		}

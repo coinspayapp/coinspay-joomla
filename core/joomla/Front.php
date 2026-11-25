@@ -11,6 +11,7 @@
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
+use Joomla\CMS\Uri\Uri;
 
 class CoinsPay_JoomlaFront {
 
@@ -52,10 +53,12 @@ class CoinsPay_JoomlaFront {
 		$test = self::param('test');
 		if ($test !== null) {
 			$plugin = call_user_func($factory, (int)$methodId);
-			$ok = $plugin && self::becomeTestBuyer($plugin, $test);
+			if (!$plugin) {
+				self::answer(array(404, 'no such payment method'));
+			}
+			$ok = self::becomeTestBuyer($plugin, $test);
 			$app = Factory::getApplication();
-			$text = $plugin ? $plugin->buyerText() : new CoinsPay_Text('en');
-			$app->enqueueMessage($text->t($ok ? 'catalog_test_on' : 'catalog_test_bad'), $ok ? 'message' : 'error');
+			$app->enqueueMessage($plugin->buyerText()->t($ok ? 'catalog_test_on' : 'catalog_test_bad'), $ok ? 'message' : 'error');
 			$app->redirect($home);
 		}
 		self::answer(array(405, 'POST only'));
@@ -137,7 +140,7 @@ class CoinsPay_JoomlaFront {
 			}
 			try {
 				$checked += $plugin->poller->run();
-			} catch (Exception $e) {
+			} catch (Throwable $e) {
 				$plugin->store->log('polling failed: ' . $e->getMessage(), true);
 			}
 		}
@@ -151,7 +154,15 @@ class CoinsPay_JoomlaFront {
 		}
 		$app = Factory::getApplication();
 		$path = parse_url($plugin->store->siteUrl(), PHP_URL_PATH);
-		$app->input->cookie->set(self::TEST_COOKIE, $value, time() + CoinsPay_Tokens::TEST_BUYER_TTL, $path ? $path : '/', '', false, true);
+		$path = $path ? $path : '/';
+		$expires = time() + CoinsPay_Tokens::TEST_BUYER_TTL;
+		$secure = Uri::getInstance()->isSsl();
+		if (version_compare(JVERSION, '4.0', '>=')) {
+			// Joomla 4+ takes the options of setcookie(), SameSite among them.
+			$app->input->cookie->set(self::TEST_COOKIE, $value, array('expires' => $expires, 'path' => $path, 'domain' => '', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax'));
+		} else {
+			$app->input->cookie->set(self::TEST_COOKIE, $value, $expires, $path, '', $secure, true);
+		}
 		return true;
 	}
 
@@ -186,7 +197,7 @@ class CoinsPay_JoomlaFront {
 				$after = $store->addHistory($orderId, $status, '');
 				// The module holds the order in this status until the shop moves it.
 				$plugin->repo->setPluginStatus($orderId, $after, 'created');
-			} catch (Exception $e) {
+			} catch (Throwable $e) {
 				// The invoice is there: the webhook and polling go on with the order as it is.
 				$store->log(sprintf('order %d: the status of "created" was not set: %s', $orderId, $e->getMessage()), true);
 			}
@@ -241,8 +252,33 @@ class CoinsPay_JoomlaFront {
 		}
 		try {
 			$plugin->sync->apply($plugin->settings->client()->invoice($row['invoice_id']));
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			$plugin->store->log(sprintf('order %d: refresh failed: %s', $orderId, $e->getMessage()), true);
+		}
+	}
+
+	/**
+	 * The shop cancelled an order of the module: its open invoice is cancelled in CoinsPay at
+	 * once, so the buyer cannot pay it any more. An invoice with money on its way stays open (the
+	 * payment still arrives and the order shows it).
+	 */
+	public static function orderCancelled(CoinsPay_Plugin $plugin, $orderId) {
+		$row = $plugin->repo->current($orderId);
+		if (!$row || $row['status'] !== 'open' || (int)$row['shop_id'] !== (int)$plugin->store->shopId() || !$plugin->settings->configured()) {
+			return;
+		}
+		$snapshot = json_decode((string)$row['snapshot'], true);
+		if (self::hasMoney(is_array($snapshot) ? $snapshot : array())) {
+			return;
+		}
+		try {
+			// The note on the order comes with the webhook of the cancelled invoice, not inside the
+			// save of the shop that called this.
+			$plugin->settings->client()->cancelInvoice($row['invoice_id']);
+			$plugin->store->log(sprintf('order %d was cancelled in the shop: invoice %s cancelled', $orderId, $row['invoice_id']), false);
+		} catch (Throwable $e) {
+			// Paid meanwhile, or CoinsPay not answering: polling reads the invoice as it is.
+			$plugin->store->log(sprintf('order %d was cancelled in the shop, its invoice %s was not cancelled: %s', $orderId, $row['invoice_id'], $e->getMessage()), true);
 		}
 	}
 

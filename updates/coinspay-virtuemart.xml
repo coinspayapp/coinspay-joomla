@@ -6,12 +6,12 @@
 		<element>pkg_coinspay_virtuemart</element>
 		<type>package</type>
 		<client>site</client>
-		<version>0.1.2</version>
-		<infourl title="CoinsPay for VirtueMart 0.1.2">https://github.com/coinspayapp/coinspay-joomla/releases/tag/v0.1.2</infourl>
+		<version>0.1.3</version>
+		<infourl title="CoinsPay for VirtueMart 0.1.3">https://github.com/coinspayapp/coinspay-joomla/releases/tag/v0.1.3</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/coinspayapp/coinspay-joomla/releases/download/v0.1.2/coinspay-virtuemart-0.1.2.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/coinspayapp/coinspay-joomla/releases/download/v0.1.3/coinspay-virtuemart-0.1.3.zip</downloadurl>
 		</downloads>
-		<sha512>636eeb59dfce84637734462399cb656f6d2d0a48dfbdd67b34cd3eba0e696b9321109b04fb63bc0d3a39b0c831499533bf6735bd44aed1e883b8e6c1e5c297e7</sha512>
+		<sha512>8be552f9396ad832ca5ece71c2c44201b975959dd3db97abfcb792322cf3db49c1dc0bb7b3ed099b54499bb1bbf5e0ae640630c1072be6841c9d233df856efbc</sha512>
 		<targetplatform name="joomla" version="(3\.10|[456]\.)"/>
 		<php_minimum>7.0</php_minimum>
 		<maintainer>CoinsPay</maintainer>

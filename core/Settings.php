@@ -38,7 +38,7 @@ class CoinsPay_Settings {
 	/**
 	 * @var array Kind of default status of each event: "awaiting" and "review" are the module's
 	 *            own order statuses, "payment" and "canceled" the shop's first statuses in the
-	 *            processing and cancelled states, 0 — no change, "paid" — same as Paid. The LiteCart
+	 *            processing and cancelled states, 0 — no change, "paid" — same as Paid. The shop
 	 *            layer turns the kinds into status ids.
 	 */
 	public static $defaults = array(

@@ -98,6 +98,15 @@ interface CoinsPay_Store {
 	/** Language of the payment page for the buyer: en or ru. */
 	public function buyerLanguage();
 
+	/**
+	 * Texts of the module for the buyer (in the language of the page) or for order notes and the
+	 * admin.
+	 *
+	 * @param bool $buyer
+	 * @return CoinsPay_Text
+	 */
+	public function text($buyer);
+
 	/** User-Agent of API requests. */
 	public function userAgent();
 

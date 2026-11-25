@@ -1,8 +1,9 @@
 <?php
 /**
- * Texts of the module (order notes, the settings screen, buyer messages) in English or
- * Russian: lang/en.php and lang/ru.php. The module keeps its own dictionaries instead of the
- * translation table of LiteCart, so a fresh install speaks Russian without importing anything.
+ * Texts of the module by key: order notes, the settings screen, messages to the buyer. In Joomla
+ * they are strings of the extension's language files (COINSPAY_<KEY>, see CoinsPay_JoomlaText),
+ * so shops translate and override them like any Joomla text. The build writes the English and
+ * Russian files from the dictionaries in lang/, which the unit tests read directly.
  *
  * @copyright Copyright (C) 2026 CoinsPay
  * @license   GNU General Public License version 3 or later; see LICENSE
@@ -18,7 +19,7 @@ class CoinsPay_Text {
 	private $fallback;
 
 	/**
-	 * @param string $lang en or ru.
+	 * @param string $lang en or ru: the dictionary in lang/ (none in the built extensions).
 	 */
 	public function __construct($lang) {
 		$this->fallback = self::load('en');
@@ -34,14 +35,33 @@ class CoinsPay_Text {
 	public function t($key) {
 		$args = func_get_args();
 		array_shift($args);
-		if (isset($this->strings[$key])) {
-			$text = $this->strings[$key];
-		} elseif (isset($this->fallback[$key])) {
-			$text = $this->fallback[$key];
-		} else {
-			$text = $key;
+		$text = $this->lookup((string)$key);
+		if ($text === null) {
+			$text = (string)$key;
 		}
-		return $args ? vsprintf($text, $args) : $text;
+		if (!$args) {
+			return $text;
+		}
+		// A translation with other placeholders than the English text keeps the values readable.
+		try {
+			$out = @vsprintf($text, $args);
+		} catch (Throwable $e) {
+			$out = false;
+		}
+		return $out === false ? $text . ' ' . implode(' ', $args) : $out;
+	}
+
+	/**
+	 * The text of a key, or null when there is none.
+	 *
+	 * @param string $key
+	 * @return string|null
+	 */
+	protected function lookup($key) {
+		if (isset($this->strings[$key])) {
+			return $this->strings[$key];
+		}
+		return isset($this->fallback[$key]) ? $this->fallback[$key] : null;
 	}
 
 	private static function load($lang) {

@@ -27,7 +27,7 @@ class JFormFieldCoinspaypanel extends CoinsPay_VmField {
 		}
 		try {
 			$plugin->store->install();
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			$plugin->store->log('install on the settings page: ' . $e->getMessage(), true);
 		}
 		$panel = new CoinsPay_JoomlaPanel($plugin);

@@ -1,9 +1,9 @@
 <?php
 /**
- * The core on HikaShop 6 (Joomla 3 to 6): orders are read with SQL, statuses are set by the order
- * class of HikaShop (history, e-mails, stock as the shop is set up), settings come from the
- * payment method. Order statuses are namekeys in HikaShop (created, confirmed); the core works
- * with the ids of #__hikashop_orderstatus.
+ * The core on HikaShop 6 (Joomla 3 to 6): orders are read with SQL, statuses are set through the
+ * payment plugin API of HikaShop (history, e-mails, stock as the shop is set up), settings come
+ * from the payment method. Order statuses are namekeys in HikaShop (created, confirmed); the core
+ * works with the ids of #__hikashop_orderstatus.
  *
  * @copyright Copyright (C) 2026 CoinsPay
  * @license   GNU General Public License version 3 or later; see LICENSE
@@ -20,12 +20,19 @@ class CoinsPay_HikaStore extends CoinsPay_JoomlaStore {
 	/** @var array id → plugin, per request */
 	private static $plugins = array();
 
+	/** @var bool The module is changing an order now (the shop's events of that change are its own). */
+	public static $writing = false;
+
 	public function cart() {
 		return 'hika';
 	}
 
 	public function shopName() {
 		return 'HikaShop';
+	}
+
+	public function languageFiles() {
+		return array('plg_hikashoppayment_coinspay', __DIR__);
 	}
 
 	public function shopVersion() {
@@ -156,7 +163,7 @@ class CoinsPay_HikaStore extends CoinsPay_JoomlaStore {
 			try {
 				self::bootHika();
 				$defaultTotal = (float)hikashop_get('class.currency')->convertUniquePrice($total, $currencyId, $mainId);
-			} catch (Exception $e) {
+			} catch (Throwable $e) {
 				$defaultTotal = 0.0;
 			}
 		}
@@ -179,8 +186,10 @@ class CoinsPay_HikaStore extends CoinsPay_JoomlaStore {
 	}
 
 	/**
-	 * A new status goes through the order class of HikaShop (history, stock, e-mails); a comment
-	 * alone is a history row with the same status. The buyer is told when the order is paid.
+	 * A new status goes through modifyOrder() of the payment plugin API of HikaShop (history,
+	 * stock, e-mails); a comment alone is a history row with the same status. The buyer is told
+	 * when the order is paid; the payment notification address of the shop gets every status the
+	 * module sets for an invoice event, with its note.
 	 */
 	public function addHistory($orderId, $statusId, $comment) {
 		self::bootHika();
@@ -190,16 +199,37 @@ class CoinsPay_HikaStore extends CoinsPay_JoomlaStore {
 			throw new RuntimeException('order ' . (int)$orderId . ' or status ' . (int)$statusId . ' not found');
 		}
 		$namekey = $states[(int)$statusId];
+		$changes = $namekey !== $order['status_code'];
 		$config = hikashop_config();
 		$paid = array_map('trim', explode(',', (string)$config->get('invoice_order_statuses', 'confirmed,shipped')));
 		$history = new stdClass();
-		$history->notified = $namekey !== $order['status_code'] && in_array($namekey, $paid, true) ? 1 : 0;
+		$history->notified = $changes && in_array($namekey, $paid, true) ? 1 : 0;
 		$history->data = $comment;
 		$history->type = 'payment';
+		// The status the order gets when placed has no note: HikaShop has told the shop of the new order.
+		$email = $changes && $comment !== '' ? $comment : null;
 		$id = (int)$orderId;
-		hikashop_get('class.order')->modifyOrder($id, $namekey, self::ELEMENT, $history, null);
+		$payment = self::paymentPlugin();
+		self::$writing = true;
+		try {
+			$payment->modifyOrder($id, $namekey, $history, $email);
+		} finally {
+			self::$writing = false;
+		}
 		$after = $this->order($orderId);
 		return $after ? (int)$after['status_id'] : (int)$statusId;
+	}
+
+	/** The payment plugin of the module, for its modifyOrder() (there in every HikaShop version). */
+	private static function paymentPlugin() {
+		static $plugin = null;
+		if ($plugin === null) {
+			$plugin = hikashop_import('hikashoppayment', self::ELEMENT);
+			if (!$plugin) {
+				throw new RuntimeException('the CoinsPay payment plugin of HikaShop is not found');
+			}
+		}
+		return $plugin;
 	}
 
 	/** HikaShop records the payment in the order history; nothing else to keep. */
@@ -232,11 +262,22 @@ class CoinsPay_HikaStore extends CoinsPay_JoomlaStore {
 			. ($order['token'] !== '' ? '&order_token=' . rawurlencode($order['token']) : '');
 	}
 
-	/** Tables of the module and its two order statuses. */
+	/**
+	 * Tables of the module and, the first time, its two order statuses, with "Awaiting crypto
+	 * payment" among the unpaid statuses of HikaShop (the buyer may pay the order from their
+	 * account). Later the merchant's changes stay: a deleted status is not made again.
+	 */
 	public function install() {
 		$repo = new CoinsPay_Repo($this);
 		$repo->install();
 		$this->ownStatuses(true);
+		if ($repo->globalGet('unpaid_status') === null) {
+			$own = $this->ownStatuses();
+			if (isset($own['awaiting'])) {
+				$this->addUnpaidStatus('coinspay_awaiting');
+			}
+			$repo->globalSet('unpaid_status', '1');
+		}
 	}
 
 	public function uninstall() {
@@ -246,23 +287,37 @@ class CoinsPay_HikaStore extends CoinsPay_JoomlaStore {
 
 	/**
 	 * The module's statuses "Awaiting crypto payment" and "Crypto payment review" (namekeys
-	 * coinspay_awaiting and coinspay_review), made once.
+	 * coinspay_awaiting and coinspay_review), made once with the order status class of HikaShop.
 	 *
-	 * @param bool $create
+	 * @param bool $create Make the missing ones, unless they were made before (the merchant
+	 *                     deleted them then).
 	 * @return array kind → id
 	 */
 	public function ownStatuses($create = false) {
 		$own = array();
-		$p = $this->prefix();
+		$repo = new CoinsPay_Repo($this);
+		$made = false;
+		if ($create) {
+			try {
+				$made = $repo->globalGet('statuses_made') !== null;
+			} catch (Throwable $e) {
+				$create = false;
+			}
+		}
 		foreach (array('awaiting', 'review') as $kind) {
 			$namekey = 'coinspay_' . $kind;
 			$id = $this->idOf($namekey);
-			if (!$id && $create) {
-				$t = new CoinsPay_Text($this->adminLanguage());
-				$ordering = (int)CoinsPay_JoomlaDb::value('SELECT MAX(orderstatus_ordering) FROM `' . $p . 'hikashop_orderstatus`') + 1;
-				$this->query('INSERT INTO `' . $p . 'hikashop_orderstatus` SET orderstatus_namekey = \'' . $namekey . '\', orderstatus_name = \''
-					. $this->escape($t->t('status_' . $kind)) . '\', orderstatus_description = \'\', orderstatus_published = 1, orderstatus_ordering = ' . $ordering
-					. ', orderstatus_color = \'' . ($kind === 'awaiting' ? '#f0ad4e' : '#d9534f') . '\'');
+			if (!$id && $create && !$made) {
+				self::bootHika();
+				$t = $this->text(false);
+				$status = new stdClass();
+				$status->orderstatus_namekey = $namekey;
+				$status->orderstatus_name = $t->t('status_' . $kind);
+				$status->orderstatus_description = '';
+				$status->orderstatus_published = 1;
+				$status->orderstatus_ordering = (int)CoinsPay_JoomlaDb::value('SELECT MAX(orderstatus_ordering) FROM `' . $this->prefix() . 'hikashop_orderstatus`') + 1;
+				$status->orderstatus_color = $kind === 'awaiting' ? '#f0ad4e' : '#d9534f';
+				hikashop_get('class.orderstatus')->save($status);
 				self::$states = null;
 				$id = $this->idOf($namekey);
 			}
@@ -270,7 +325,23 @@ class CoinsPay_HikaStore extends CoinsPay_JoomlaStore {
 				$own[$kind] = $id;
 			}
 		}
+		if ($create && !$made) {
+			$repo->globalSet('statuses_made', '1');
+		}
 		return $own;
+	}
+
+	/** Adds a status to "Unpaid order statuses" of the HikaShop configuration. */
+	private function addUnpaidStatus($namekey) {
+		self::bootHika();
+		$config = hikashop_config();
+		$unpaid = array_filter(array_map('trim', explode(',', (string)$config->get('order_unpaid_statuses', 'created'))), 'strlen');
+		if (in_array($namekey, $unpaid, true)) {
+			return;
+		}
+		$unpaid[] = $namekey;
+		$values = array('order_unpaid_statuses' => implode(',', $unpaid));
+		$config->save($values);
 	}
 
 	/** @return array id → namekey */

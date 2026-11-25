@@ -133,7 +133,7 @@ abstract class CoinsPay_JoomlaStore implements CoinsPay_Store {
 				$this->query('INSERT IGNORE INTO `' . $table . '` SET k = \'secret\', v = \'' . CoinsPay_Util::randomHex(32) . '\', updated = ' . time());
 				$value = CoinsPay_JoomlaDb::value($read);
 			}
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			// The tables are not there yet (installing): nothing is signed before they are.
 			return '';
 		}
@@ -146,22 +146,45 @@ abstract class CoinsPay_JoomlaStore implements CoinsPay_Store {
 	}
 
 	/**
-	 * Language of order notes and of the settings: the admin's own on admin pages; the default
-	 * administrator language for webhooks and polling.
+	 * Name and folder of the language files of the shop part: plg_hikashoppayment_coinspay and
+	 * the folder of the plugin.
+	 *
+	 * @return array {0: string, 1: string}
 	 */
-	public function adminLanguage() {
+	abstract public function languageFiles();
+
+	/**
+	 * Tag of the language of order notes and of the settings: the admin's own on admin pages; the
+	 * default administrator language for webhooks and polling.
+	 */
+	public function adminTag() {
 		$app = Factory::getApplication();
 		if ($app->isClient('administrator')) {
-			return self::lang(Factory::getLanguage()->getTag());
+			return Factory::getLanguage()->getTag();
 		}
-		return self::lang(ComponentHelper::getParams('com_languages')->get('administrator', 'en-GB'));
+		return (string)ComponentHelper::getParams('com_languages')->get('administrator', 'en-GB');
+	}
+
+	public function adminLanguage() {
+		return self::lang($this->adminTag());
 	}
 
 	public function buyerLanguage() {
 		return self::lang(Factory::getLanguage()->getTag());
 	}
 
-	/** The module speaks English and Russian. */
+	/** Texts for the buyer in the language of the page, or for the admin in theirs. */
+	public function text($buyer) {
+		return $this->textIn($buyer ? Factory::getLanguage()->getTag() : $this->adminTag());
+	}
+
+	/** Texts in a language of Joomla: de-DE. */
+	public function textIn($tag) {
+		list($extension, $dir) = $this->languageFiles();
+		return new CoinsPay_JoomlaText($tag, $extension, $dir);
+	}
+
+	/** The payment page of CoinsPay speaks English and Russian. */
 	public static function lang($tag) {
 		return stripos((string)$tag, 'ru') === 0 ? 'ru' : 'en';
 	}

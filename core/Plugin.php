@@ -9,7 +9,7 @@ defined('_JEXEC') or die;
 
 class CoinsPay_Plugin {
 
-	const VERSION = '0.1.2';
+	const VERSION = '0.1.3';
 
 	/** @var CoinsPay_Store */
 	public $store;
@@ -45,7 +45,7 @@ class CoinsPay_Plugin {
 		$this->store = $store;
 		$this->settings = new CoinsPay_Settings($store);
 		$this->repo = new CoinsPay_Repo($store);
-		$this->text = new CoinsPay_Text($store->adminLanguage());
+		$this->text = $store->text(false);
 		$this->currencies = new CoinsPay_Currencies($this->settings, $this->repo, $store);
 		$this->tokens = new CoinsPay_Tokens($this->settings->secret());
 		$this->sync = new CoinsPay_Sync($store, $this->settings, $this->repo, $this->currencies, $this->text);
@@ -56,7 +56,7 @@ class CoinsPay_Plugin {
 
 	/** Texts in the buyer's language. */
 	public function buyerText() {
-		return new CoinsPay_Text($this->store->buyerLanguage());
+		return $this->store->text(true);
 	}
 
 	/** Payment page of an invoice in the buyer's language. */

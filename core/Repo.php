@@ -31,6 +31,7 @@ class CoinsPay_Repo {
 			`attempt` INT(11) NOT NULL DEFAULT 1,
 			`amount` VARCHAR(40) NOT NULL DEFAULT \'\',
 			`currency` VARCHAR(10) NOT NULL DEFAULT \'\',
+			`order_total` VARCHAR(60) NOT NULL DEFAULT \'\',
 			`test` TINYINT(1) NOT NULL DEFAULT 0,
 			`test_buyer` TINYINT(1) NOT NULL DEFAULT 0,
 			`status` VARCHAR(16) NOT NULL DEFAULT \'open\',
@@ -52,6 +53,9 @@ class CoinsPay_Repo {
 		if (!$this->store->query('SHOW COLUMNS FROM `' . $this->table() . '` LIKE \'reference\'')) {
 			$this->store->query('ALTER TABLE `' . $this->table() . '` ADD `reference` VARCHAR(64) NOT NULL DEFAULT \'\' AFTER `order_id`');
 		}
+		if (!$this->store->query('SHOW COLUMNS FROM `' . $this->table() . '` LIKE \'order_total\'')) {
+			$this->store->query('ALTER TABLE `' . $this->table() . '` ADD `order_total` VARCHAR(60) NOT NULL DEFAULT \'\' AFTER `currency`');
+		}
 		$this->store->query('CREATE TABLE IF NOT EXISTS `' . $this->kv() . '` (
 			`k` VARCHAR(64) NOT NULL,
 			`v` TEXT NULL,
@@ -67,9 +71,10 @@ class CoinsPay_Repo {
 	}
 
 	/**
-	 * Remembers a new invoice of an order.
+	 * Remembers a new invoice of an order, with the order total it was made for (in the order
+	 * currency): while the total stays, the invoice amount is what the order expects.
 	 */
-	public function add($orderId, $invoice, $attempt, $testBuyer, $pollUntil, $reference = '') {
+	public function add($orderId, $invoice, $attempt, $testBuyer, $pollUntil, $reference = '', $orderTotal = '') {
 		$now = time();
 		$this->store->query('INSERT INTO `' . $this->table() . '` SET
 			invoice_id = \'' . $this->e(strtolower(CoinsPay_Util::value($invoice, 'id'))) . '\',
@@ -80,7 +85,8 @@ class CoinsPay_Repo {
 			attempt = ' . (int)$attempt . ',
 			amount = \'' . $this->e(CoinsPay_Util::normalize(CoinsPay_Util::value($invoice, 'amount'))) . '\',
 			currency = \'' . $this->e(strtoupper(CoinsPay_Util::value($invoice, 'currency'))) . '\',
-			test = ' . (empty($invoice['test']) ? 0 : 1) . ',
+			order_total = \'' . $this->e(CoinsPay_Util::cut((string)$orderTotal, 60)) . '\',
+			test =' . (empty($invoice['test']) ? 0 : 1) . ',
 			test_buyer = ' . ($testBuyer ? 1 : 0) . ',
 			status = \'' . $this->e(CoinsPay_Util::value($invoice, 'status')) . '\',
 			pay_url = \'' . $this->e(CoinsPay_Util::value($invoice, 'pay_url')) . '\',

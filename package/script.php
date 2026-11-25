@@ -33,7 +33,7 @@ class pkg_coinspay_SHOPKEYInstallerScript {
 		}
 		try {
 			$this->enable($type !== 'update');
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			Factory::getApplication()->enqueueMessage('CoinsPay: ' . $e->getMessage(), 'warning');
 		}
 		return true;
@@ -45,13 +45,13 @@ class pkg_coinspay_SHOPKEYInstallerScript {
 			if (self::hasScheduler()) {
 				$db->setQuery('DELETE FROM #__scheduler_tasks WHERE type = ' . $db->quote(self::routine()))->execute();
 			}
-			// The parts clean up too, but Joomla 4 runs no uninstall script of a "file" extension.
+			// The parts clean up too; the package does it once more, in case a part's script did not run.
 			$db->setQuery('DROP TABLE IF EXISTS #__coinspay_' . self::SHOP . '_invoice')->execute();
 			$db->setQuery('DROP TABLE IF EXISTS #__coinspay_' . self::SHOP . '_kv')->execute();
-			if (self::SHOP === 'js') {
-				$db->setQuery('UPDATE #__jshopping_payment_method SET payment_publish = 0 WHERE scriptname = ' . $db->quote('pm_coinspay') . ' OR payment_class = ' . $db->quote('pm_coinspay'))->execute();
-			}
-		} catch (Exception $e) {
+			//<js>
+			$db->setQuery('UPDATE #__jshopping_payment_method SET payment_publish = 0 WHERE scriptname = ' . $db->quote('pm_coinspay') . ' OR payment_class = ' . $db->quote('pm_coinspay'))->execute();
+			//</js>
+		} catch (Throwable $e) {
 			Factory::getApplication()->enqueueMessage('CoinsPay: ' . $e->getMessage(), 'warning');
 		}
 		return true;
@@ -59,10 +59,16 @@ class pkg_coinspay_SHOPKEYInstallerScript {
 
 	private function enable($fresh) {
 		$db = Factory::getDbo();
-		$payment = array('vm' => array('vmpayment', 'coinspay'), 'hika' => array('hikashoppayment', 'coinspay'));
-		if ($fresh && isset($payment[self::SHOP])) {
-			$db->setQuery('UPDATE #__extensions SET enabled = 1 WHERE type = \'plugin\' AND folder = ' . $db->quote($payment[self::SHOP][0]) . ' AND element = ' . $db->quote($payment[self::SHOP][1]))->execute();
+		//<vm>
+		if ($fresh) {
+			$db->setQuery('UPDATE #__extensions SET enabled = 1 WHERE type = \'plugin\' AND folder = \'vmpayment\' AND element = \'coinspay\'')->execute();
 		}
+		//</vm>
+		//<hika>
+		if ($fresh) {
+			$db->setQuery('UPDATE #__extensions SET enabled = 1 WHERE type = \'plugin\' AND folder = \'hikashoppayment\' AND element = \'coinspay\'')->execute();
+		}
+		//</hika>
 		$scheduler = self::hasScheduler();
 		if ($fresh || !$scheduler) {
 			$db->setQuery('UPDATE #__extensions SET enabled = ' . ($scheduler ? 1 : 0) . ' WHERE type = \'plugin\' AND folder = \'task\' AND element = ' . $db->quote('coinspay' . self::SHOP))->execute();

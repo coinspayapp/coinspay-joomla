@@ -17,7 +17,7 @@ class plgVmpaymentCoinspayInstallerScript {
 		try {
 			$store = new CoinsPay_VmStore(0, array());
 			$store->install();
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			\Joomla\CMS\Factory::getApplication()->enqueueMessage('CoinsPay: ' . $e->getMessage(), 'warning');
 		}
 		return true;
@@ -29,7 +29,7 @@ class plgVmpaymentCoinspayInstallerScript {
 			$db = \Joomla\CMS\Factory::getDbo();
 			$db->setQuery('DROP TABLE IF EXISTS #__coinspay_vm_invoice')->execute();
 			$db->setQuery('DROP TABLE IF EXISTS #__coinspay_vm_kv')->execute();
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			\Joomla\CMS\Factory::getApplication()->enqueueMessage('CoinsPay: ' . $e->getMessage(), 'warning');
 		}
 		return true;

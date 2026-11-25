@@ -20,6 +20,19 @@ final class SignatureTest extends TestCase {
 		$this->assertTrue(CoinsPay_Signature::verify(self::BODY, ' t=1761638400 , v1=34c05e780e334839328753e5d1b2fa20f7705b67b4489d2f29abda8695af92d9 ', self::SECRET, self::TIME));
 	}
 
+	public function test_any_v1_of_a_rotation_is_enough() {
+		$old = '5188f39195366c2653720713b74f56fa6958d6acba3241942a1249c0a1166514';
+		$new = '34c05e780e334839328753e5d1b2fa20f7705b67b4489d2f29abda8695af92d9';
+		$this->assertTrue(CoinsPay_Signature::verify(self::BODY, 't=1761638400,v1=' . $old . ',v1=' . $new, self::SECRET, self::TIME));
+		$this->assertTrue(CoinsPay_Signature::verify(self::BODY, 't=1761638400,v1=' . $new . ',v1=' . $old, self::SECRET, self::TIME));
+		$this->assertTrue(CoinsPay_Signature::verify(self::BODY, 't=1761638400,v1=' . $old . ',v1=' . $new, 'whsec_old', self::TIME));
+		// Unknown schemes are skipped; a broken v1 next to the right one does not spoil it.
+		$this->assertTrue(CoinsPay_Signature::verify(self::BODY, 't=1761638400,v0=abc,v1=XYZ,v1=' . $new, self::SECRET, self::TIME));
+		$this->assertFalse(CoinsPay_Signature::verify(self::BODY, 't=1761638400,v1=' . $old, self::SECRET, self::TIME));
+		// One time only.
+		$this->assertFalse(CoinsPay_Signature::verify(self::BODY, 't=1761638400,t=1761638400,v1=' . $new, self::SECRET, self::TIME));
+	}
+
 	public function test_rejects_a_stale_timestamp() {
 		$this->assertFalse(CoinsPay_Signature::verify(self::BODY, self::HEADER, self::SECRET, self::TIME + 301));
 		$this->assertFalse(CoinsPay_Signature::verify(self::BODY, self::HEADER, self::SECRET, self::TIME - 301));

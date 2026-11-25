@@ -43,8 +43,10 @@ class plgHikashoppaymentCoinspay extends hikashopPaymentPlugin {
 		return $config;
 	}
 
+	/** Texts in the language of the page: the admin's own in the administrator. */
 	private static function adminText() {
-		return new CoinsPay_Text(CoinsPay_JoomlaStore::lang(Factory::getLanguage()->getTag()));
+		$store = new CoinsPay_HikaStore(0, array());
+		return $store->text(true);
 	}
 
 	/** The fields of the module, drawn by HikaShop through this method. */
@@ -58,7 +60,7 @@ class plgHikashoppaymentCoinspay extends hikashopPaymentPlugin {
 			}
 			try {
 				$plugin->store->install();
-			} catch (Exception $ex) {
+			} catch (Throwable $ex) {
 				$plugin->store->log('install on the settings page: ' . $ex->getMessage(), true);
 			}
 			$panel = new CoinsPay_JoomlaPanel($plugin);
@@ -80,21 +82,29 @@ class plgHikashoppaymentCoinspay extends hikashopPaymentPlugin {
 		$this->pluginConfig = self::configFields();
 	}
 
-	/** Flags as 1/0, minutes in range, the key in its format; the tables and statuses exist. */
+	/**
+	 * Flags as 1/0, minutes in range; a key in another format or an API address without https
+	 * is not saved (HikaShop saves whatever this returns, so the value saved before stays and the
+	 * admin reads why); the tables and statuses exist.
+	 */
 	public function onPaymentConfigurationSave(&$element) {
 		if (empty($element->payment_params) || !is_object($element->payment_params)) {
 			return true;
 		}
-		$params = CoinsPay_JoomlaFields::clean((array)$element->payment_params);
-		if (!CoinsPay_JoomlaFields::keyLooksRight(isset($params['api_key']) ? $params['api_key'] : '')) {
-			Factory::getApplication()->enqueueMessage(self::adminText()->t('admin_bad_key_format'), 'error');
-			return false;
+		$saved = array();
+		if (!empty($element->payment_id)) {
+			$row = CoinsPay_JoomlaDb::query('SELECT payment_params FROM `' . CoinsPay_JoomlaDb::prefix() . 'hikashop_payment` WHERE payment_id = ' . (int)$element->payment_id);
+			$saved = $row ? CoinsPay_HikaStore::parseParams($row[0]['payment_params']) : array();
+		}
+		list($params, $errors) = CoinsPay_JoomlaFields::guard(CoinsPay_JoomlaFields::clean((array)$element->payment_params), $saved, self::adminText());
+		foreach ($errors as $error) {
+			Factory::getApplication()->enqueueMessage($error, 'error');
 		}
 		$element->payment_params = (object)$params;
 		try {
 			$store = new CoinsPay_HikaStore(0, array());
 			$store->install();
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			Factory::getApplication()->enqueueMessage('CoinsPay: ' . $e->getMessage(), 'error');
 		}
 		CoinsPay_HikaStore::forget();
@@ -109,7 +119,7 @@ class plgHikashoppaymentCoinspay extends hikashopPaymentPlugin {
 		$store = new CoinsPay_HikaStore(0, array());
 		try {
 			$store->install();
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			$store->log('install with the defaults: ' . $e->getMessage(), true);
 		}
 		foreach ($store->defaults() as $key => $value) {
@@ -140,7 +150,7 @@ class plgHikashoppaymentCoinspay extends hikashopPaymentPlugin {
 		}
 		$plugin = CoinsPay_HikaStore::plugin(isset($order->order_payment_id) ? $order->order_payment_id : 0);
 		if (!$plugin || !$plugin->settings->configured()) {
-			$this->app->enqueueMessage((new CoinsPay_Text(CoinsPay_JoomlaStore::lang(Factory::getLanguage()->getTag())))->t('error_failed'), 'error');
+			$this->app->enqueueMessage(self::adminText()->t('error_failed'), 'error');
 			$do = false;
 		}
 	}
@@ -164,7 +174,7 @@ class plgHikashoppaymentCoinspay extends hikashopPaymentPlugin {
 			$store->log(sprintf('order %d: invoice not created: %s', $orderId, $e->summary()), true);
 			$this->app->enqueueMessage(CoinsPay_Payment::errorMessage($e, $buyer), 'error');
 			return false;
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			$store->log(sprintf('order %d: invoice not created: %s', $orderId, $e->getMessage()), true);
 			$this->app->enqueueMessage($buyer->t('error_failed'), 'error');
 			return false;
@@ -174,6 +184,34 @@ class plgHikashoppaymentCoinspay extends hikashopPaymentPlugin {
 		}
 		$this->app->redirect($plugin->payUrl($invoice));
 		return true;
+	}
+
+	/**
+	 * The shop cancelled an order paid with the module (in the administrator, by a mass action,
+	 * by another extension): its open invoice is cancelled in CoinsPay at once, so the buyer
+	 * cannot pay it, even where no scheduler runs the polling.
+	 */
+	public function onAfterOrderUpdate(&$order, &$send_email) {
+		if (CoinsPay_HikaStore::$writing || empty($order->order_status) || empty($order->order_id)) {
+			return;
+		}
+		$old = isset($order->old) && is_object($order->old) ? $order->old : new stdClass();
+		$method = !empty($order->order_payment_method) ? $order->order_payment_method : (isset($old->order_payment_method) ? $old->order_payment_method : '');
+		$methodId = !empty($order->order_payment_id) ? $order->order_payment_id : (isset($old->order_payment_id) ? $old->order_payment_id : 0);
+		if ($method !== $this->name || (isset($old->order_status) && $old->order_status === $order->order_status)) {
+			return;
+		}
+		try {
+			$plugin = CoinsPay_HikaStore::plugin($methodId);
+			$now = $plugin ? $plugin->store->order((int)$order->order_id) : null;
+			if ($now && in_array((int)$now['status_id'], $plugin->settings->cancelStatuses(), true)) {
+				CoinsPay_JoomlaFront::orderCancelled($plugin, (int)$order->order_id);
+			}
+		} catch (Throwable $e) {
+			if (isset($plugin) && $plugin) {
+				$plugin->store->log(sprintf('order %d: cancel of the invoice failed: %s', (int)$order->order_id, $e->getMessage()), true);
+			}
+		}
 	}
 
 	/**

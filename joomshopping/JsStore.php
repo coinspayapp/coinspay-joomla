@@ -30,6 +30,10 @@ class CoinsPay_JsStore extends CoinsPay_JoomlaStore {
 		return 'JoomShopping';
 	}
 
+	public function languageFiles() {
+		return array('files_coinspay_joomshopping', __DIR__);
+	}
+
 	public function shopVersion() {
 		$cache = json_decode((string)CoinsPay_JoomlaDb::value('SELECT manifest_cache FROM #__extensions WHERE type = \'component\' AND element = \'com_jshopping\''), true);
 		return isset($cache['version']) ? (string)$cache['version'] : '?';
@@ -295,7 +299,7 @@ class CoinsPay_JsStore extends CoinsPay_JoomlaStore {
 		foreach (array('awaiting', 'review') as $kind) {
 			try {
 				$id = (int)CoinsPay_JoomlaDb::value('SELECT v FROM `' . $this->table('kv') . '` WHERE k = \'status_' . $kind . '\'');
-			} catch (Exception $e) {
+			} catch (Throwable $e) {
 				$id = 0;
 			}
 			if ($id && $this->statusExists($id)) {
@@ -306,7 +310,7 @@ class CoinsPay_JsStore extends CoinsPay_JoomlaStore {
 				continue;
 			}
 			// Uninstall forgets the ids but leaves the statuses: an earlier install's one is taken again.
-			$en = new CoinsPay_Text('en');
+			$en = $this->textIn('en-GB');
 			$id = (int)CoinsPay_JoomlaDb::value('SELECT status_id FROM `' . $p . 'jshopping_order_status` WHERE `name_en-GB` = \'' . $this->escape($en->t('status_' . $kind)) . '\' ORDER BY status_id LIMIT 1');
 			if ($id) {
 				$this->query('REPLACE INTO `' . $this->table('kv') . '` SET k = \'status_' . $kind . '\', v = \'' . $id . '\', updated = ' . time());
@@ -324,8 +328,8 @@ class CoinsPay_JsStore extends CoinsPay_JoomlaStore {
 				continue;
 			}
 			$set = array('status_code = \'' . $code . '\'');
-			$en = new CoinsPay_Text('en');
-			$ru = new CoinsPay_Text('ru');
+			$en = $this->textIn('en-GB');
+			$ru = $this->textIn('ru-RU');
 			foreach ($this->query('SHOW COLUMNS FROM `' . $p . 'jshopping_order_status`') as $column) {
 				if (strpos($column['Field'], 'name_') === 0) {
 					$text = stripos($column['Field'], 'name_ru') === 0 ? $ru : $en;

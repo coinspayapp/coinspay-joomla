@@ -98,6 +98,30 @@ final class SyncTest extends TestCase {
 
 	const INVOICE_ID = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 
+	/**
+	 * An invoice in the default currency of the shop (the order is in another one) keeps the
+	 * amount it was made for while the order total stays: the rate of the day does not matter.
+	 */
+	public function test_an_invoice_in_the_default_currency_keeps_its_amount() {
+		$store = new FakeStore();
+		$sync = new CoinsPay_Sync($store, new CoinsPay_Settings($store), new MemoryRepo(), new FixedCurrencies(), new CoinsPay_Text('en'));
+		// Today 100 EUR are 108.37 USD; the invoice was made for 107.5 USD.
+		$order = array('total' => '100.00000', 'default_total' => 108.37, 'currency_code' => 'EUR');
+		$this->assertSame('100 EUR', CoinsPay_Sync::orderTotal($order));
+		$row = array('currency' => 'USD', 'amount' => '107.5', 'order_total' => '100 EUR');
+
+		$this->assertSame('107.5', $sync->expectedAmount($order, 'USD', $row));
+		// Without the invoice, or for an invoice made before the module kept the order total: today's rate.
+		$this->assertSame('108.37', $sync->expectedAmount($order, 'USD'));
+		$this->assertSame('108.37', $sync->expectedAmount($order, 'USD', array('order_total' => '') + $row));
+		// The shop changed the order since: the order now, at today's rate.
+		$changed = array('total' => '120', 'default_total' => 130.04) + $order;
+		$this->assertSame('130.04', $sync->expectedAmount($changed, 'USD', $row));
+		// An invoice in the order currency always follows the order total.
+		$this->assertSame('100', $sync->expectedAmount($order, 'EUR', array('currency' => 'EUR', 'amount' => '90', 'order_total' => '100 EUR')));
+		$this->assertNull($sync->expectedAmount($order, 'GBP', $row));
+	}
+
 	public function test_a_failed_order_write_does_not_lose_the_payment() {
 		$store = new FailingStore();
 		$store->settings = CoinsPay_Settings::installDefaults(array('awaiting' => 14, 'review' => 15, 'payment' => 2, 'canceled' => 6), array(6));

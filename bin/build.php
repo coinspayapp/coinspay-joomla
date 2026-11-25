@@ -98,6 +98,33 @@ function check_version($file, $version) {
 	}
 }
 
+/**
+ * The texts of the core as strings of a Joomla language file: COINSPAY_<KEY>="…", added to the
+ * file the shop part brings ($file may not exist yet). The dictionaries in core/lang stay out of
+ * the extensions.
+ */
+function add_core_strings($file, $lang, $root) {
+	// The dictionaries start with the guard of Joomla.
+	if (!defined('_JEXEC')) {
+		define('_JEXEC', 1);
+	}
+	$strings = include $root . '/core/lang/' . $lang . '.php';
+	$lines = is_file($file) ? rtrim(file_get_contents($file)) . "\n" : '';
+	$lines .= "\n; Texts of CoinsPay: order notes, messages to the buyer, the settings.\n";
+	foreach ($strings as $key => $value) {
+		// A double quote, a backslash or a line break would need escapes that differ between
+		// Joomla 3 and Joomla 4+: the dictionaries use typographic quotes instead.
+		if (!preg_match('/^[a-z0-9_]+$/', $key) || strpbrk($value, "\"\\\r\n") !== false) {
+			fail('core/lang/' . $lang . '.php: ' . $key . ' cannot go to a Joomla language file');
+		}
+		$lines .= 'COINSPAY_' . strtoupper($key) . '="' . $value . '"' . "\n";
+	}
+	if (!is_dir(dirname($file))) {
+		mkdir(dirname($file), 0755, true);
+	}
+	file_put_contents($file, $lines);
+}
+
 preg_match("/const VERSION = '([^']+)'/", file_get_contents($root . '/core/Plugin.php'), $match);
 $version = $match[1];
 $zips = class_exists('ZipArchive');
@@ -109,11 +136,17 @@ mkdir($build, 0755, true);
 $vm = $build . '/plg_vmpayment_coinspay';
 copy_tree($root . '/virtuemart', $vm);
 copy_tree($root . '/core', $vm . '/core');
+remove_tree($vm . '/core/lang');
+add_core_strings($vm . '/language/en-GB/en-GB.plg_vmpayment_coinspay.ini', 'en', $root);
+add_core_strings($vm . '/language/ru-RU/ru-RU.plg_vmpayment_coinspay.ini', 'ru', $root);
 check_version($vm . '/coinspay.xml', $version);
 
 $hika = $build . '/plg_hikashoppayment_coinspay';
 copy_tree($root . '/hikashop', $hika);
 copy_tree($root . '/core', $hika . '/core');
+remove_tree($hika . '/core/lang');
+add_core_strings($hika . '/language/en-GB/en-GB.plg_hikashoppayment_coinspay.ini', 'en', $root);
+add_core_strings($hika . '/language/ru-RU/ru-RU.plg_hikashoppayment_coinspay.ini', 'ru', $root);
 check_version($hika . '/coinspay.xml', $version);
 
 // JoomShopping: a "file" extension of Joomla that puts pm_coinspay into the payments of JoomShopping.
@@ -127,6 +160,9 @@ foreach (array('pm_coinspay.php', 'JsStore.php') as $file) {
 	copy($root . '/joomshopping/' . $file, $js . '/pm_coinspay/' . $file);
 }
 copy_tree($root . '/core', $js . '/pm_coinspay/core');
+remove_tree($js . '/pm_coinspay/core/lang');
+add_core_strings($js . '/pm_coinspay/language/en-GB/en-GB.files_coinspay_joomshopping.ini', 'en', $root);
+add_core_strings($js . '/pm_coinspay/language/ru-RU/ru-RU.files_coinspay_joomshopping.ini', 'ru', $root);
 check_version($js . '/coinspay_joomshopping.xml', $version);
 
 // The task plugins of the scheduler: they load the core of their shop part.
@@ -197,7 +233,11 @@ foreach ($packages as $key => $package) {
 		'{KEY}' => $key, '{UPPER}' => $upper, '{NAME}' => $name, '{VERSION}' => $version, '{FILES}' => implode("\n", $files),
 			'{UPDATES}' => sprintf($updates, $key),
 	)));
-	file_put_contents($dir . '/script.php', strtr($script, array('pkg_coinspay_SHOPKEY' => 'pkg_coinspay_' . $key, "'SHOPCODE'" => "'" . $code . "'", "'SHOPNAME'" => "'" . $name . "'")));
+	// Lines between "//<shop>" and "//</shop>" are for that shop only; the others are left out.
+	$own = preg_replace_callback('#^[ \t]*//<(vm|hika|js)>\n(.*?)^[ \t]*//</\1>\n#ms', function ($m) use ($code) {
+		return $m[1] === $code ? $m[2] : '';
+	}, $script);
+	file_put_contents($dir . '/script.php', strtr($own, array('pkg_coinspay_SHOPKEY' => 'pkg_coinspay_' . $key, "'SHOPCODE'" => "'" . $code . "'", "'SHOPNAME'" => "'" . $name . "'")));
 	foreach (array('en-GB' => 'Crypto payments for ' . $name . ' through CoinsPay: USDT, BTC, ETH and 30+ coins, the money goes straight to your wallets.',
 		'ru-RU' => 'Приём криптовалюты в ' . $name . ' через CoinsPay: USDT, BTC, ETH и ещё 30+ монет, деньги приходят сразу на ваши кошельки.') as $tag => $description) {
 		mkdir($dir . '/language/' . $tag, 0755, true);

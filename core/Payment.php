@@ -83,7 +83,10 @@ class CoinsPay_Payment {
 
 		$rows = $this->repo->forOrder($order['id']);
 		$current = $rows ? $rows[0] : null;
-		if ($current && $current['amount'] === $body['amount'] && $current['currency'] === $body['currency'] && (bool)$current['test'] === $this->settings->isTestMode()) {
+		// The open invoice still fits when the order total is the same: in the default currency of
+		// the shop its amount stays as made, whatever the rate does since.
+		if ($current && $current['currency'] === $body['currency'] && $current['amount'] === $this->sync->expectedAmount($order, $currency, $current)
+			&& (bool)$current['test'] === $this->settings->isTestMode()) {
 			try {
 				$invoice = $client->invoice($current['invoice_id']);
 				if (in_array(CoinsPay_Util::value($invoice, 'status'), array('open', 'paid'), true)) {
@@ -101,7 +104,7 @@ class CoinsPay_Payment {
 		$attempt = count($rows) + 1;
 		$invoice = $client->createInvoice($body, CoinsPay_InvoiceRequest::idempotencyKey($this->store->siteUrl() . '|' . $this->store->table('invoice'), $order['id'], $attempt, $body));
 		if (!$this->repo->find(CoinsPay_Util::value($invoice, 'id'))) {
-			$this->repo->add($order['id'], $invoice, $attempt, $testBuyer, time() + $this->settings->lifetime() * 60 + self::POLL_AFTER_EXPIRY, $order['reference']);
+			$this->repo->add($order['id'], $invoice, $attempt, $testBuyer, time() + $this->settings->lifetime() * 60 + self::POLL_AFTER_EXPIRY, $order['reference'], CoinsPay_Sync::orderTotal($order));
 		}
 
 		$note = $this->text->t(empty($invoice['test']) ? 'comment_prefix' : 'comment_prefix_test') . ' '
@@ -154,7 +157,7 @@ class CoinsPay_Payment {
 		try {
 			$client->cancelInvoice($row['invoice_id']);
 			$this->store->log(sprintf('invoice %s replaced and cancelled', $row['invoice_id']), false);
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			$this->store->log(sprintf('replaced invoice %s was not cancelled: %s', $row['invoice_id'], $e->getMessage()), false);
 		}
 	}

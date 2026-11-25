@@ -29,7 +29,7 @@ More than 30 coins and tokens on TRON, Ethereum, BNB Smart Chain, Solana, Bitcoi
 - If webhooks do not arrive, the module checks unpaid invoices every 5 minutes: on Joomla 4.1+ with the task "CoinsPay: check invoices" of the Joomla scheduler, on Joomla 3 with a cron address.
 - When the buyer comes back from the payment page, the module checks the invoice at once.
 - Money that does not fit the order is not lost: a payment of a different amount, a payment for an order you cancelled, a payment after the invoice expired, a partly paid invoice that expired. The order gets the status you chose for that event, "Crypto payment review" by default, with the details in its history.
-- When you cancel an unpaid order in the shop, the module cancels its invoice at the next check, so the buyer can no longer pay it.
+- When you cancel an unpaid order in the shop, the module cancels its invoice, so the buyer can no longer pay it: in HikaShop at once, in VirtueMart and JoomShopping at the next check.
 - With a test key the payment method works only for the test buyer (a link in the settings), so real buyers do not pay test invoices while you test.
 - Several payment methods with CoinsPay in one shop (VirtueMart, HikaShop), each with its own key.
 - A live invoice is not lost when you put a test key in for a while: it waits for the live key, and the panel says how many wait.
@@ -63,7 +63,7 @@ Where the settings are:
 
 | Shop | Where |
 |---|---|
-| VirtueMart | VirtueMart → Shop → Payment Methods → New: choose "VirtueMart - CoinsPay" as the payment method and save, then open the Configuration tab |
+| VirtueMart | VirtueMart → Shop → Payment Methods → New: choose "CoinsPay for VirtueMart" as the payment method and save, then open the Configuration tab |
 | HikaShop | Components → HikaShop → System → Payment methods → New → CoinsPay |
 | JoomShopping | Components → JoomShopping → Options → Payments → Cryptocurrency (made by the installation, unpublished) |
 
@@ -94,9 +94,20 @@ Other settings:
 | With a test key, show the method to the test buyer only | Yes | See [Test mode](#test-mode) |
 | Order cancel statuses | Cancelled (and Denied in VirtueMart) | Putting an order into one of them cancels its open invoice |
 | Debug log | No | Every step goes to `administrator/logs/coinspay.php`; errors are logged always |
-| API address | Empty | Leave empty: the module then uses `https://coinspay.app/api/v1` |
+| API address | Empty | Leave empty: the module then uses `https://coinspay.app/api/v1`. Another address must start with `https://` |
 
-The prices must be in a currency CoinsPay accepts; the panel says whether the shop's currency is.
+The prices must be in a currency CoinsPay accepts; the panel says whether the shop's currency is. When the buyer's currency is not accepted, the invoice is made in the shop's main currency at the rate of that moment, and the order expects that amount while its total stays the same.
+
+In HikaShop the module also:
+
+- adds "Awaiting crypto payment" to the unpaid order statuses of the HikaShop configuration on the first installation, so the buyer can pay the order later from their account ("Pay now"). If you take it out, updates leave it out;
+- sends the payment notification of HikaShop (the "Payment notifications email address" of its configuration) whenever an invoice event changes the order status, with the note of the event.
+
+The module makes its two order statuses once. If you delete one, it is not made again: choose another status for its events.
+
+### Languages
+
+The texts of the module (order notes, messages to the buyer, the settings) are in the language files of the extension, in English and Russian, as `COINSPAY_…` strings: `plg_vmpayment_coinspay.ini`, `plg_hikashoppayment_coinspay.ini` and, for JoomShopping, `files_coinspay_joomshopping.ini` (in `components/com_jshopping/payments/pm_coinspay/language`). Change any of them in System → Language Overrides, or add a translation in `administrator/language/<tag>/<tag>.<file>.ini`; a language without a file shows English. Order notes are written in the default administrator language, messages to the buyer in the language of the page.
 
 ### Checks of unpaid invoices
 
@@ -116,6 +127,10 @@ Every shop is set up its own way: its address, web server rules, other extension
 4. Clean up: cancel the test order, set "Debug log" back to No, and replace the test key with a live one (without "Test key").
 
 If the order does not change, send `administrator/logs/coinspay.php` and what the panel shows to [CoinsPay support](https://t.me/coinspayapp) or support@coinspay.app.
+
+## Support
+
+The module is made and supported by CoinsPay: support@coinspay.app, [Telegram](https://t.me/coinspayapp), or an issue in this repository. The makers of the shops (iStraxx, Hikari Software, MAXXmarketing) and the Joomla! Project do not support it.
 
 ## Updates
 

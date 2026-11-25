@@ -34,7 +34,8 @@ abstract class CoinsPay_VmField extends FormField {
 
 	public static function text() {
 		if (self::$text === null) {
-			self::$text = new CoinsPay_Text(CoinsPay_JoomlaStore::lang(\Joomla\CMS\Factory::getLanguage()->getTag()));
+			$store = new CoinsPay_VmStore(0, array());
+			self::$text = $store->text(true);
 		}
 		return self::$text;
 	}

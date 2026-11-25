@@ -8,7 +8,7 @@
 	<creationDate>2026-11</creationDate>
 	<copyright>Copyright (C) 2026 CoinsPay</copyright>
 	<license>GNU General Public License version 3 or later; see LICENSE</license>
-	<version>0.1.2</version>
+	<version>0.1.3</version>
 	<description>FILE_COINSPAY_JOOMSHOPPING_XML_DESCRIPTION</description>
 	<scriptfile>script.php</scriptfile>
 	<fileset>
@@ -16,6 +16,7 @@
 			<filename>pm_coinspay.php</filename>
 			<filename>JsStore.php</filename>
 			<folder>core</folder>
+			<folder>language</folder>
 		</files>
 	</fileset>
 	<languages folder="language">

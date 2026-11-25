@@ -33,6 +33,10 @@ class CoinsPay_VmStore extends CoinsPay_JoomlaStore {
 		return 'VirtueMart';
 	}
 
+	public function languageFiles() {
+		return array('plg_vmpayment_coinspay', __DIR__);
+	}
+
 	public function shopVersion() {
 		if (class_exists('vmVersion', false) && isset(vmVersion::$RELEASE)) {
 			return (string)vmVersion::$RELEASE;
@@ -272,7 +276,7 @@ class CoinsPay_VmStore extends CoinsPay_JoomlaStore {
 		foreach (array('awaiting', 'review') as $kind) {
 			try {
 				$id = (int)CoinsPay_JoomlaDb::value('SELECT v FROM `' . $this->table('kv') . '` WHERE k = \'status_' . $kind . '\'');
-			} catch (Exception $e) {
+			} catch (Throwable $e) {
 				$id = 0;
 			}
 			if ($id && $this->statusExists($id)) {
@@ -298,8 +302,8 @@ class CoinsPay_VmStore extends CoinsPay_JoomlaStore {
 	/** The module's status of an earlier install, by its name in English or Russian; 0 when none. */
 	private function statusNamed($kind) {
 		$names = array();
-		foreach (array('en', 'ru') as $lang) {
-			$text = new CoinsPay_Text($lang);
+		foreach (array('en-GB', 'ru-RU') as $tag) {
+			$text = $this->textIn($tag);
 			$names[] = '\'' . $this->escape($text->t('status_' . $kind)) . '\'';
 		}
 		return (int)CoinsPay_JoomlaDb::value('SELECT virtuemart_orderstate_id FROM `' . $this->prefix() . 'virtuemart_orderstates` WHERE order_status_name IN (' . implode(', ', $names) . ') ORDER BY virtuemart_orderstate_id LIMIT 1');
@@ -317,7 +321,7 @@ class CoinsPay_VmStore extends CoinsPay_JoomlaStore {
 		if ($code === '') {
 			return 0;
 		}
-		$t = new CoinsPay_Text($this->adminLanguage());
+		$t = $this->text(false);
 		$name = $t->t($kind === 'awaiting' ? 'status_awaiting' : 'status_review');
 		$color = $kind === 'awaiting' ? '#f0ad4e' : '#d9534f';
 		$p = $this->prefix();

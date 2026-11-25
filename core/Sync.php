@@ -46,15 +46,11 @@ class CoinsPay_Sync {
 		if (!$this->repo->lock($orderId)) {
 			throw new RuntimeException('the order is busy');
 		}
-		// No finally in PHP 5.3–5.4: unlock on both paths.
 		try {
-			$result = $this->applyLocked($orderId, $invoice);
-		} catch (Exception $e) {
+			return $this->applyLocked($orderId, $invoice);
+		} finally {
 			$this->repo->unlock($orderId);
-			throw $e;
 		}
-		$this->repo->unlock($orderId);
-		return $result;
 	}
 
 	private function applyLocked($orderId, $invoice) {
@@ -83,7 +79,7 @@ class CoinsPay_Sync {
 				'paid_invoice' => $paidInvoice,
 				// A cancel status the plugin did not set itself: the store cancelled the order.
 				'is_store_cancelled' => in_array($statusNow, $this->settings->cancelStatuses(), true) && $statusNow !== $pluginStatus,
-				'expected_amount' => $this->expectedAmount($order, CoinsPay_Util::value($invoice, 'currency')),
+				'expected_amount' => $this->expectedAmount($order, CoinsPay_Util::value($invoice, 'currency'), $row),
 				'is_current' => $current && $current['invoice_id'] === $invoiceId,
 				'test_allowed' => !empty($row['test_buyer']),
 			),
@@ -176,22 +172,45 @@ class CoinsPay_Sync {
 	/**
 	 * The order total now, in the invoice currency: the shop may have changed it after the
 	 * invoice was made. Null when the invoice is in neither the order nor the default currency.
+	 *
+	 * An invoice in the default currency of the shop was converted at the rate of the day it was
+	 * made: while the order total is the same, the invoice amount is what the order expects, so
+	 * a move of the rate since then does not send a paid order to review.
+	 *
+	 * @param array      $order
+	 * @param string     $currency
+	 * @param array|null $row The invoice of the order as the module keeps it, when there is one.
+	 * @return string|null
 	 */
-	public function expectedAmount($order, $currency) {
+	public function expectedAmount($order, $currency, $row = null) {
 		$currency = strtoupper((string)$currency);
 		if ($currency === strtoupper((string)$order['currency_code'])) {
 			$total = (float)$order['total'];
 		} elseif ($currency === strtoupper((string)$this->store->defaultCurrency())) {
+			if ($row && strtoupper((string)$row['currency']) === $currency && (string)$row['order_total'] !== ''
+				&& (string)$row['order_total'] === self::orderTotal($order)) {
+				return (string)$row['amount'];
+			}
 			$total = (float)$order['default_total'];
 		} else {
 			return null;
 		}
 		try {
 			$scale = $this->currencies->scale($currency);
-		} catch (Exception $e) {
+		} catch (Throwable $e) {
 			$scale = 2;
 		}
 		return CoinsPay_Util::formatAmount($total, $scale);
+	}
+
+	/**
+	 * The order total in its own currency, as kept with an invoice: "125.5 EUR".
+	 *
+	 * @param array $order
+	 * @return string
+	 */
+	public static function orderTotal($order) {
+		return CoinsPay_Util::formatAmount((float)$order['total'], 8) . ' ' . strtoupper((string)$order['currency_code']);
 	}
 
 	/**

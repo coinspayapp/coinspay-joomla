@@ -82,6 +82,10 @@ class FakeStore implements CoinsPay_Store {
 		return 'en';
 	}
 
+	public function text($buyer) {
+		return new CoinsPay_Text('en');
+	}
+
 	public function userAgent() {
 		return 'CoinsPay-Joomla/test';
 	}

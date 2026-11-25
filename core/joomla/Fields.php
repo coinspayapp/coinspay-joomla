@@ -141,6 +141,38 @@ class CoinsPay_JoomlaFields {
 		return $params;
 	}
 
+	/**
+	 * The API address is empty (CoinsPay itself) or https://. Plain http:// only to the machine
+	 * itself or a private network, where a test server of CoinsPay may run.
+	 */
+	public static function apiUrlOk($url) {
+		return trim((string)$url) === '' || CoinsPay_ApiClient::addressAllowed($url);
+	}
+
+	/**
+	 * Values that are not saved as typed: a key in another format and an address without https
+	 * keep what was saved before, and the admin reads why.
+	 *
+	 * @param array         $params Posted settings, cleaned.
+	 * @param array         $saved  Settings saved before.
+	 * @param CoinsPay_Text $t
+	 * @return array {0: array settings to save, 1: string[] messages}
+	 */
+	public static function guard($params, $saved, CoinsPay_Text $t) {
+		$errors = array();
+		if (isset($params['api_key']) && !self::keyLooksRight($params['api_key'])) {
+			$old = isset($saved['api_key']) ? trim((string)$saved['api_key']) : '';
+			$params['api_key'] = self::keyLooksRight($old) ? $old : '';
+			$errors[] = $t->t('admin_bad_key_format');
+		}
+		if (isset($params['api_url']) && !self::apiUrlOk($params['api_url'])) {
+			$old = isset($saved['api_url']) ? trim((string)$saved['api_url']) : '';
+			$params['api_url'] = self::apiUrlOk($old) ? $old : '';
+			$errors[] = $t->t('admin_bad_api_url');
+		}
+		return array($params, $errors);
+	}
+
 	/** The key has the format of CoinsPay keys (or is empty). */
 	public static function keyLooksRight($key) {
 		return (string)$key === '' || (bool)preg_match('/^cpk_[A-Za-z0-9_-]+$/D', (string)$key);

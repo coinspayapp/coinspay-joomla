@@ -1,6 +1,6 @@
 <?php
 /**
- * Client of the CoinsPay merchant API, on cURL (LiteCart requires the extension).
+ * Client of the CoinsPay merchant API, on the cURL extension of PHP.
  *
  * @copyright Copyright (C) 2026 CoinsPay
  * @license   GNU General Public License version 3 or later; see LICENSE
@@ -21,6 +21,33 @@ class CoinsPay_ApiClient {
 
 	/** @var string */
 	private $userAgent;
+
+	/**
+	 * Whether the key may go to an address: https://, or plain http:// only to the machine itself
+	 * or a private network, where a test server of CoinsPay may run.
+	 *
+	 * @param string $url
+	 * @return bool
+	 */
+	public static function addressAllowed($url) {
+		$parts = parse_url(trim((string)$url));
+		if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+			return false;
+		}
+		$scheme = strtolower($parts['scheme']);
+		if ($scheme === 'https') {
+			return true;
+		}
+		if ($scheme !== 'http') {
+			return false;
+		}
+		$host = strtolower(trim($parts['host'], '[]'));
+		if ($host === 'localhost' || substr($host, -10) === '.localhost' || $host === 'host.docker.internal') {
+			return true;
+		}
+		return filter_var($host, FILTER_VALIDATE_IP) !== false
+			&& filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+	}
 
 	public function __construct($base, $key, $userAgent) {
 		$this->base = rtrim(trim((string)$base), '/');
@@ -77,6 +104,9 @@ class CoinsPay_ApiClient {
 	private function request($method, $path, $body = null, $headers = array()) {
 		if ($this->base === '' || $this->key === '') {
 			throw new CoinsPay_ApiError(0, 'NOT_CONFIGURED', 'The CoinsPay API address or key is not set');
+		}
+		if (!self::addressAllowed($this->base)) {
+			throw new CoinsPay_ApiError(0, 'NETWORK', 'The API address must start with https://');
 		}
 		if (!function_exists('curl_init')) {
 			throw new CoinsPay_ApiError(0, 'NETWORK', 'The PHP cURL extension is not installed');

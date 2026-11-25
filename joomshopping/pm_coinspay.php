@@ -50,8 +50,8 @@ class pm_coinspay extends PaymentRoot {
 	public function showAdminFormParams($params) {
 		$methodId = (int)CoinsPay_JoomlaFront::param('payment_id');
 		$plugin = $methodId ? CoinsPay_JsStore::plugin($methodId) : null;
-		$t = new CoinsPay_Text(CoinsPay_JoomlaStore::lang(Factory::getLanguage()->getTag()));
 		$store = $plugin ? $plugin->store : new CoinsPay_JsStore(0, array());
+		$t = $store->text(true);
 		$params = is_array($params) ? $params : array();
 		$commaList = !CoinsPay_JsStore::isJs5();
 		$e = array('CoinsPay_JoomlaFront', 'e');
@@ -61,7 +61,7 @@ class pm_coinspay extends PaymentRoot {
 				if ($plugin) {
 					try {
 						$plugin->store->install();
-					} catch (Exception $ex) {
+					} catch (Throwable $ex) {
 						$plugin->store->log('install on the settings page: ' . $ex->getMessage(), true);
 					}
 				}
@@ -102,7 +102,7 @@ class pm_coinspay extends PaymentRoot {
 			$store->log(sprintf('order %d: invoice not created: %s', $orderId, $ex->summary()), true);
 			$app->enqueueMessage(CoinsPay_Payment::errorMessage($ex, $buyer), 'error');
 			return;
-		} catch (Exception $ex) {
+		} catch (Throwable $ex) {
 			$store->log(sprintf('order %d: invoice not created: %s', $orderId, $ex->getMessage()), true);
 			$app->enqueueMessage($buyer->t('error_failed'), 'error');
 			return;
