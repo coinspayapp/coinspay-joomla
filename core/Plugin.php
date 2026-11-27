@@ -9,7 +9,7 @@ defined('_JEXEC') or die;
 
 class CoinsPay_Plugin {
 
-	const VERSION = '0.1.3';
+	const VERSION = '0.1.4';
 
 	/** @var CoinsPay_Store */
 	public $store;

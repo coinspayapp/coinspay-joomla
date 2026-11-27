@@ -6,12 +6,12 @@
 		<element>pkg_coinspay_hikashop</element>
 		<type>package</type>
 		<client>site</client>
-		<version>0.1.3</version>
-		<infourl title="CoinsPay for HikaShop 0.1.3">https://github.com/coinspayapp/coinspay-joomla/releases/tag/v0.1.3</infourl>
+		<version>0.1.4</version>
+		<infourl title="CoinsPay for HikaShop 0.1.4">https://github.com/coinspayapp/coinspay-joomla/releases/tag/v0.1.4</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/coinspayapp/coinspay-joomla/releases/download/v0.1.3/coinspay-hikashop-0.1.3.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/coinspayapp/coinspay-joomla/releases/download/v0.1.4/coinspay-hikashop-0.1.4.zip</downloadurl>
 		</downloads>
-		<sha512>71fd0bf7bff5480bb5b334b89abed6376d10544e4ccabdae4b1ae424b1bcd3714256259561b926206033d63b02242d2db34caf28c381318a267b08745b38f976</sha512>
+		<sha512>64c3221587a7f5ed467e178c3ee5603a592bdd84162a2f98ff783c8ecb9ced7a8d2af7f5da249b638fb9b2d7cb2117413e54fdef5ee7aca707e348ea9f5ba086</sha512>
 		<targetplatform name="joomla" version="(3\.10|[456]\.)"/>
 		<php_minimum>7.0</php_minimum>
 		<maintainer>CoinsPay</maintainer>

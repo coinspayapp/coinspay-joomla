@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="package" version="3.0" method="upgrade">
-	<name>{UPPER}</name>
+	<name>CoinsPay for {NAME}</name>
 	<packagename>coinspay_{KEY}</packagename>
 	<author>CoinsPay</author>
 	<authorEmail>support@coinspay.app</authorEmail>

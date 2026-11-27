@@ -6,12 +6,12 @@
 		<element>pkg_coinspay_joomshopping</element>
 		<type>package</type>
 		<client>site</client>
-		<version>0.1.3</version>
-		<infourl title="CoinsPay for JoomShopping 0.1.3">https://github.com/coinspayapp/coinspay-joomla/releases/tag/v0.1.3</infourl>
+		<version>0.1.4</version>
+		<infourl title="CoinsPay for JoomShopping 0.1.4">https://github.com/coinspayapp/coinspay-joomla/releases/tag/v0.1.4</infourl>
 		<downloads>
-			<downloadurl type="full" format="zip">https://github.com/coinspayapp/coinspay-joomla/releases/download/v0.1.3/coinspay-joomshopping-0.1.3.zip</downloadurl>
+			<downloadurl type="full" format="zip">https://github.com/coinspayapp/coinspay-joomla/releases/download/v0.1.4/coinspay-joomshopping-0.1.4.zip</downloadurl>
 		</downloads>
-		<sha512>70494e52097ae05d518a058c615ffaef609cffb871a197e38eee6dbdbe81dff40a45d70f90bd2177deeb809a01c677480a0a08b62a22dd806d8899adcaac3fef</sha512>
+		<sha512>ca11d7ac0b4d4deb643d55a15f618ddff13d2a5204b7c80019026a2ee09169c28585e992b095c8c5fd11652dd2a4702f4875aebef017e817efb3efa7829c65ba</sha512>
 		<targetplatform name="joomla" version="(3\.10|[456]\.)"/>
 		<php_minimum>7.0</php_minimum>
 		<maintainer>CoinsPay</maintainer>
