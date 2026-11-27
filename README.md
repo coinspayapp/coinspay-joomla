@@ -51,6 +51,8 @@ Each shop has its own archive in the releases of this repository:
 | HikaShop | `coinspay-hikashop-<version>.zip` |
 | JoomShopping | `coinspay-joomshopping-<version>.zip` |
 
+The HikaShop plugin is also listed in the [HikaShop Marketplace](https://www.hikashop.com/marketplace/product/385-coinspay-payment.html); its download button leads to the latest release here.
+
 In the administrator of Joomla open System → Install → Extensions (Extensions → Manage → Install on Joomla 3), choose the archive and upload it. It is a Joomla package with two parts: the payment method of the shop and the task of the scheduler. On Joomla 4.1+ the package turns the task on and makes "CoinsPay: check invoices (<shop>)" in System → Scheduled Tasks, every 5 minutes.
 
 The module adds the tables `#__coinspay_<shop>_invoice` and `#__coinspay_<shop>_kv` and the two order statuses.
